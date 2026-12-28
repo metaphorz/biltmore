@@ -1,0 +1,61 @@
+// about.js : a few sentences on the rooms. Sources in docs/ROOMS.md and docs/ART.md
+export default {
+  hall: 'Carriages set guests down at the door of the tower, and this was the first room they saw. The arches look down into the Winter Garden; the great stair begins on the south side.',
+  garden: 'A sunk octagon under a roof of oak ribs and glass. In the fountain stands the Boy Stealing Geese by the sculptor Karl Bitter. The passage around it has tile vaults by Rafael Guastavino.',
+  walk: 'The passage around the Winter Garden joins the rooms on the west side. Its flat vaults are thin layers of tile, laid in a herringbone pattern by the firm of Rafael Guastavino.',
+  banquet: 'The largest room of the house, about 72 feet long, with a wooden vault some 70 feet up. Karl Bitter carved the frieze over the triple fireplace, The Return from the Chase, and the front of the organ gallery. The Flemish tapestries tell the story of Vulcan and Venus.',
+  billiard: 'Oak panels, two tables and rows of sporting prints. Two of the panels beside the fireplace are doors to the Smoking Room and the Gun Room.',
+  smoking: 'Guests came here after dinner through a door hidden in the paneling of the Billiard Room.',
+  gun: 'Guns and game birds behind glass, for shooting parties on the estate.',
+  breakfast: 'The family took most meals here. The walls are covered in tooled leather. The servants came and went through a hidden door on the kitchen side, where a small portrait hangs.',
+  salon: 'The ceiling is hung with great folds of cloth. Three glass doors open on the balcony and the view to Mount Pisgah.',
+  music: 'This room was still bare brick when the house opened, and stayed so for decades. From January 1942 to October 1944 the National Gallery of Art kept 62 paintings and 17 sculptures here, out of reach of an attack on Washington.',
+  gallery: 'Ninety feet long, the longest room of the house, made for three Brussels tapestries of about 1530 from a set of seven, The Triumph of the Virtues. Portraits of the family by Sargent, Whistler and Boldini hang between the windows.',
+  library: 'About ten thousand books on two levels, joined by a small winding stair. The ceiling, The Chariot of Aurora by Giovanni Antonio Pellegrini, came from the ballroom of the Pisani Palace in Venice, and the room was designed to fit it. Karl Bitter carved the walnut chimneypiece with its two figures and made the andirons, Venus and Vulcan. On the balcony, doors on both sides of the overmantel lead to a hidden stair.',
+  stair: 'Stone steps held only by the outer wall climb around an open well. The iron chandelier weighs about 1,700 pounds and hangs through several floors from a single bolt in the roof.',
+  libpass: 'The passage behind the Library chimney. Go through to the stair in the wall.',
+  mrv: 'George Vanderbilt’s own room, with gold cloth on the walls and red velvet at the windows. One stretch of the gold wall is a closet door.',
+  mrv_bath: 'One of the 43 bathrooms in the house.',
+  oak: 'The private sitting room between the bedrooms of George and Edith Vanderbilt. The head housekeeper, Emily King, met them here each day to plan the meals and the activities of the house.',
+  mrsv: 'Edith Vanderbilt’s room, an oval lined in old gold silk, with windows to the west.',
+  living2: 'A sitting room for guests on the way to their bedrooms. Portraits of the two makers of the estate hang here: the architect Richard Morris Hunt and the landscape architect Frederick Law Olmsted, both by Sargent.',
+  louis15: 'Cornelia, the only child of George and Edith Vanderbilt, was born in this room on the evening of August 22, 1900. Both of her sons were later born here too. Cut velvet in crimson on cream covers the walls.',
+  damask: 'Named for the crimson damask on its walls.',
+  claude: 'Named for Claude Lorrain, whose landscapes hang here as prints.',
+  tyrol: 'Named for the chimneypiece, which is built up of painted tiles like a stove from the Tyrol.',
+  louis16: 'An oval bedroom in the entrance tower, over the front door.',
+  sheraton: 'A guest room named after the English furniture designer Thomas Sheraton.', chipp: 'A guest room named after the English furniture maker Thomas Chippendale.', oldeng: 'A guest room with dark carved furniture in the manner of the seventeenth century.',
+  living3: 'The guests of the third floor had their own hall for reading, music and games. The walls lean in with the roof.',
+  raphael: 'Named for Raphael. The prints here are after his designs.', earlom: 'Named for the English engraver Richard Earlom.', morland: 'Named for the English painter George Morland, known for scenes of country life.', vandyke: 'Named for Anthony van Dyck.', watson: 'Named for James Watson, who engraved portraits after the great English painters.', hoppner: 'Named for the portrait painter John Hoppner.', gains: 'Named for Thomas Gainsborough.', madonna: 'Named for the prints of the Virgin on its walls.',
+  gym: 'Wall weights, bars, clubs, a rowing machine, and showers that spray from all sides.',
+  b_front: 'Below the Tapestry Gallery and the Library the walls are of rubble stone. Everything the guests did for sport was reached from here.',
+  lad_hall: 'Guests changed here for the pool. The cabins are boxes of oak boards, open at the top, each with a button to call a maid.',
+  mens_hall: 'The men changed on this side of the columns. One gap between the cabins leads through to the stone corridor.',
+  lad7: 'The largest of the dressing rooms has a marble washstand and an oval standing mirror.',
+  lad_wc: 'White tiles in broken joints, a long counter of gray-pink marble, and stalls with louvered oak doors.',
+  rotis: 'Meat was roasted here on spits over an open fire.', pastry: 'Kept apart from the heat of the main kitchen, with marble to roll the dough on.', servdining: 'The staff of the house ate here.',
+  cold1: 'One of two walk-in refrigerators, cooled by pipes of brine from the plant one floor down.',
+  cold2: 'One of two walk-in refrigerators, cooled by pipes of brine from the plant one floor down.',
+  observ: 'George Vanderbilt’s private lookout, high in the entrance tower beside the room with the architect’s model. A narrow winding stair climbs to a gallery, and from there a door leads out to the roofs.',
+  towerroom: 'The gallery around the upper half of the Observatory. The door on the south side opens to the roofs, among copper, slate and gargoyles.',
+  servhall2: 'Hunt’s model of the house from 1889 stands on this floor, near the Observatory.',
+  organ: 'The space behind the carved front of the organ gallery in the Banquet Hall.',
+  wloggia: 'An open porch on the west side, with the deer park below and Mount Pisgah on the horizon.',
+  floggia: 'A covered walk along the front, between the entrance tower and the Library.',
+  porch: 'Carriages could drive in under this arch on their way to the stable court.',
+  nook: 'The end of the Billiard Room, behind two oak columns.',
+  bhall: 'Unmarried men who came to stay had a wing of their own here, close to the Billiard Room and the stables.',
+  banqcorr: 'The food went this way from the kitchens to the elevator and the service stair, below the Banquet Hall.',
+  pantry: 'Dishes from the kitchens below were made ready here before they went in to the Banquet Hall.',
+  office: 'The old plan marks this room beside the stable court as the office.'
+}
+// the same words for rooms of one kind
+export const BY = {
+  'Servant\'s Room': 'The fourth floor alone had 21 bedrooms for maids. They were plain and comfortable, with a bed, a washstand and a wardrobe.',
+  'Maid\'s Room': 'A small room near the guests’ bedrooms, for a maid who had to be within call.',
+  'Chamber': 'A bedroom of the Bachelors’ Wing, for unmarried men who came to stay.',
+  'Porte-cochere Chamber': 'A bedroom of the Bachelors’ Wing, over the carriage porch.'
+}
+// rooms without a photograph to go by: only their outline, doors and windows are known
+export const GUESS = new Set(['Servant\'s Room', 'Maid\'s Room', 'Chamber', 'Porte-cochere Chamber', 'Den', 'Butler\'s Pantry', 'Silver storeroom', 'Housekeeper\'s room', 'Walnut Room', 'Balcony Room', 'Front tower room', 'South Tower Room', 'North Tower Room', 'Courtyard Room', 'Madonna Room', 'Gainsborough Room', 'Hoppner Room', 'Raphael Room', 'Earlom Room', 'Sheraton Room', 'Chippendale Room', 'Old English Room', 'Attic storeroom', 'Trunk room', 'Workroom', 'Servant\'s Bedroom', 'Safe', 'Boiler Room', 'Dynamo Room', 'Plant room', 'Wine Cellar', 'Plant Storage Room', 'Brown Laundry', 'Folding Room', 'Ironing Room'])
+export const GUESSED = 'No photograph of this room was at hand. Its outline, doors and windows follow the old floor plans; the furniture is a guess from the period.'

@@ -1,0 +1,10 @@
+ref/
+.venv/
+node_modules/
+build/
+dist/
+out/
+*.log
+.DS_Store
+__pycache__/
+/private

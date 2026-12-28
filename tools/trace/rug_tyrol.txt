@@ -1,0 +1,233 @@
+# the rug of the Tyrolean Chimney Room out of int 390 (CC BY-SA 2.0) and int 392 (CC0): the camera of 390 from the stove's tiles (rugcam), a top view of the floor (rugtop, rug1),
+# registration of 392 on 390 and masks for the chairs (rug2), straightened to its border lines (rug3), light evened and merged (rug4), hidden parts from the rug's own symmetry (rug5), wool colours (rug6, rug7)
+
+# ================ rugcam.py
+# camera of int 390 from the tile grid of the stove, then the floor
+import numpy as np
+from scipy.optimize import least_squares
+S='out/trace/'
+q=np.load(S+'stove_q.npy'); r=q[12:15]
+def rot(w):
+    t=np.linalg.norm(w)+1e-12; k=w/t; K=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]]); return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*K@K
+def cam(p,f,X,c): Q=X@rot(p[:3]).T+p[3:6]; return np.stack([f*Q[...,0]/Q[...,2]+c[0],f*Q[...,1]/Q[...,2]+c[1]],-1)
+k=1.008/3.8
+D=[[(415,333),(745,287),(1080,232),(1445,172)],[(418,572),(748,526),(1083,484),(1447,438)],[(425,1090),(750,1069),(1086,1046),(1447,1021)],[(435,1606),(752,1602),(1087,1597),(1450,1591)]]
+P=np.array([[(590+x*k,830+y*k) for x,y in row] for row in D])
+G=np.array([[(i,y,0.) for i in range(4)] for y in (0,r[0],r[1],r[2])]); c=(640,1370.5)
+def res(s): return (cam(s[:6],s[6],G,c)-P).ravel()
+best=None
+for f0 in (1400,2000,2600):
+  for a in (-.3,.3,.6,-.6):
+    s=least_squares(res,[0,a,0,0,-2,f0/90,f0],x_scale=[.1,.1,.1,1,1,3,100],max_nfev=2000)
+    if best is None or s.cost<best.cost: best=s
+print('rms',np.sqrt((best.fun**2).mean()),np.round(best.x,3)); R=rot(best.x[:3]); print('eye',np.round(-R.T@best.x[3:6],2)); print(np.round(best.fun.reshape(4,4,2),1).tolist())
+np.save(S+'cam390.npy',best.x)
+
+# ================ rugtop.py
+import numpy as np
+from PIL import Image
+from scipy.ndimage import map_coordinates
+exec(open('out/trace/rugcam.py').read().split('k=1.008')[0])
+c390=np.load(S+'cam390.npy'); U=.274; FL=4.45+1.16/U
+lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); enc=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
+IM={n:lin(np.asarray(Image.open(f'ref/photos/int/{n}.jpg').convert('RGB'),dtype=np.float64)/255) for n in (390,392)}
+CAM={390:(c390[:6],c390[6],(640,1370.5)),392:(q[:6],q[15],(640,853.5))}
+def top(n,x,d,fl=FL): # x metres from the first column line, d metres in front of the stove's face
+    X,Y=np.meshgrid(x,d); uv=cam(CAM[n][0],CAM[n][1],np.stack([X/U,0*X+fl,-Y/U],-1),CAM[n][2]); I=np.stack([map_coordinates(IM[n][...,c],[uv[...,1]-.5,uv[...,0]-.5],order=3,mode='constant') for c in range(3)],-1); return np.clip(I,0,1)
+if __name__=='__main__':
+    for n in CAM: p=CAM[n][0]; e=-rot(p[:3]).T@p[3:6]; print(n,'eye height',round((FL-e[1])*U,3),'x',round(e[0]*U,2),'d',round(-e[2]*U,2))
+    k=300; x=np.arange(-2.2,2.6,1/k); d=np.arange(.2,3.6,1/k); T=[]
+    for n in (390,392):
+        I=top(n,x,d); im=Image.fromarray((enc(I)*255).astype(np.uint8)); im.save(S+f'top{n}.png'); T.append(im)
+    W=Image.new('RGB',(1980,2*int(990*T[0].height/T[0].width*1.4)+6)); w=1386; h=int(w*T[0].height/T[0].width)
+    W=Image.new('RGB',(w,2*h+6)); W.paste(T[0].resize((w,h),Image.LANCZOS),(0,0)); W.paste(T[1].resize((w,h),Image.LANCZOS),(0,h+6)); W.save(S+'zp.jpg',quality=90); print(W.size,T[0].size)
+
+# ================ rug1.py
+exec(open('out/trace/rugtop.py').read().split("if __name__")[0])
+k=420; x=np.arange(-.70,1.74,1/k); d=np.arange(.58,2.62,1/k)
+for n in (390,392):
+    I=top(n,x,d); np.save(S+f'rug{n}.npy',I.astype(np.float32)); g=1.0 if n==390 else 2.2; im=Image.fromarray((enc(np.clip(I*g,0,1))*255).astype(np.uint8)); im.save(S+f'rug{n}.png'); print(im.size)
+
+# ================ rug2.py
+# the rug of the Tyrolean Chimney Room out of int 390 and 392: register, mask the chairs, even the light, straighten to a rectangle
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+from scipy.interpolate import RBFInterpolator
+S='out/trace/'
+A=np.load(S+'rug390.npy').astype(float); B=np.load(S+'rug392.npy').astype(float); H,W=A.shape[:2]; D=1960/1025
+pt=lambda L:np.array(L,float)/D
+a=pt([(1692,243),(1690,400),(1692,549),(1694,690),(1697,828),(1475,213),(1595,215),(1368,1083),(987,1128),(1355,808),(1262,760),(1517,1008),(1285,1023),(735,640),(283,740),(1108,1157)])
+b=pt([(1617,262),(1616,411),(1617,563),(1630,707),(1636,848),(1397,226),(1520,231),(1312,1110),(925,1165),(1290,830),(1188,778),(1465,1035),(1232,1052),(657,656),(187,770),(1050,1182)])
+def mask(P):
+    m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
+    for p in P: d.polygon([(x/D,y/D) for x,y in p],fill=255)
+    return np.asarray(m)>0
+# what hides the rug (display coordinates of the enlarged top views)
+OA=mask([[(40,0),(1125,0),(1255,235),(1350,480),(1370,640),(1285,725),(1200,760),(1065,875),(985,850),(700,610),(330,265)],[(940,790),(1030,800),(1215,1045),(1365,1190),(1350,1215),(1300,1185),(1140,1030)],[(1285,520),(1350,520),(1450,680),(1575,870),(1675,985),(1660,1010),(1590,955),(1470,770),(1340,620)],[(1255,300),(1305,320),(1425,530),(1530,660),(1490,680),(1390,570),(1290,440)],[(310,350),(410,390),(830,790),(895,870),(870,895),(770,835),(550,650),(320,440)],
+ [(0,0),(75,0),(115,90),(220,215),(330,320),(345,400),(360,470),(440,495),(520,640),(500,670),(400,600),(350,560),(350,650),(240,690),(170,740),(170,800),(215,870),(350,970),(570,1080),(690,1200),(670,1225),(550,1150),(330,1020),(180,890),(80,800),(0,760)],[(1430,1170),(1580,1190),(1700,1290),(1960,1270),(1960,1420),(1830,1430),(1760,1460),(1960,1700),(1700,1638),(1560,1460),(1440,1320)],[(330,1130),(460,1150),(600,1230),(640,1330),(840,1500),(1000,1560),(1130,1638),(0,1638),(0,900),(240,1100)]])
+OB=mask([[(0,0),(70,0),(170,150),(290,230),(400,420),(500,560),(520,600),(480,600),(380,520),(330,560),(340,620),(200,680),(130,740),(0,745)],[(330,520),(420,540),(640,760),(790,900),(770,915),(640,810),(420,610),(330,560)],[(190,170),(260,170),(700,560),(700,600),(560,560),(390,400)],[(440,0),(1310,0),(1330,90),(1460,450),(1500,560),(1450,540),(1370,420),(1300,330),(1300,470),(1390,620),(1500,900),(1470,915),(1380,760),(1270,600),(1240,520),(1130,560),(900,520),(780,500),(700,460),(620,400),(500,260),(495,100)],[(640,390),(740,460),(900,640),(1040,830),(1010,850),(860,690),(660,440)]])
+OA|=(nd.uniform_filter(A.sum(-1),15)<=1e-6); OB|=(nd.uniform_filter(B.sum(-1),15)<=1e-6); OA=nd.binary_dilation(OA,iterations=3); OB=nd.binary_dilation(OB,iterations=3)
+if __name__=='__main__':
+    lum=lambda I:I@np.array([.25,.6,.15]); hp=lambda I:(lambda s:(s-nd.gaussian_filter(s,9))/(np.sqrt(nd.gaussian_filter((s-nd.gaussian_filter(s,9))**2,14))+.012))(nd.gaussian_filter(np.sqrt(np.clip(lum(I),0,1)),.7)); ha,hb=hp(A),hp(B)
+    # first a projective map, then the rest by comparing small windows
+    M=[]; 
+    for (x,y),(u,v) in zip(a,b): M+=[[x,y,1,0,0,0,-u*x,-u*y,-u],[0,0,0,x,y,1,-v*x,-v*y,-v]]
+    h=np.linalg.svd(np.array(M))[2][-1].reshape(3,3); Y,X=np.mgrid[0:H,0:W].astype(float); w=h[2,0]*X+h[2,1]*Y+h[2,2]; U=(h[0,0]*X+h[0,1]*Y+h[0,2])/w; V=(h[1,0]*X+h[1,1]*Y+h[1,2])/w
+    e=np.hypot(*(np.array([(U[int(y),int(x)],V[int(y),int(x)]) for x,y in a])-b).T); print('points',np.round(e,1))
+    for rnd,(win,rad) in enumerate([(26,10),(20,5),(16,3)]):
+        P,Q,C=[],[],[]
+        for cy in range(win,H-win,18):
+            for cx in range(win,W-win,18):
+                s=np.s_[cy-win:cy+win,cx-win:cx+win]; vis=~OA[s]&~(nd.map_coordinates(OB.astype(float),[V[s],U[s]],order=0,cval=1)>.5)
+                if vis.mean()<.75: continue
+                ta=ha[s]*vis; best=(-1,)
+                for dy in range(-rad,rad+1):
+                    for dx in range(-rad,rad+1):
+                        tb=nd.map_coordinates(hb,[V[s][::2,::2]+dy,U[s][::2,::2]+dx],order=1); c=(ta[::2,::2]*tb).sum()/np.sqrt((ta[::2,::2]**2).sum()*((tb*vis[::2,::2])**2).sum()+1e-9)
+                        if c>best[0]: best=(c,dx,dy)
+                if best[0]>.42 and max(abs(best[1]),abs(best[2]))<rad: P.append((cx,cy)); Q.append(best[1:]); C.append(best[0])
+        P=np.array(P,float); Q=np.array(Q,float); med=np.array([np.median(Q[np.argsort(np.hypot(*(P-p).T))[:7]],0) for p in P]); ok=np.hypot(*(Q-med).T)<2.5; f=RBFInterpolator(P[ok],Q[ok],smoothing=40,kernel='thin_plate_spline',neighbors=60); G=f(np.stack([X[::12,::12].ravel(),Y[::12,::12].ravel()],-1)).reshape(X[::12,::12].shape+(2,)); G=np.stack([nd.map_coordinates(G[...,i],[Y/12,X/12],order=1,mode='nearest') for i in (0,1)],-1); lim=20; G=np.clip(G,-lim,lim); U+=G[...,0]; V+=G[...,1]; print('round',rnd,len(P),ok.sum(),'corr %.2f'%np.mean(C),'move',np.round(np.abs(Q[ok]).mean(0),2))
+    B2=np.stack([nd.map_coordinates(B[...,c],[V,U],order=3,mode='constant') for c in range(3)],-1).clip(0,1); O2=nd.map_coordinates(OB.astype(float),[V,U],order=1,cval=1)>.3
+    np.savez_compressed(S+'rug_reg.npz',B2=B2.astype(np.float32),OA=OA,OB=O2)
+    enc=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
+    a1=A.copy(); a1[OA]=[.2,.6,.2]; b1=np.clip(B2*2.2,0,1); b1[O2]=[.2,.6,.2]; T=np.concatenate([a1,b1],0); Image.fromarray((enc(T)*255).astype(np.uint8)).save(S+'zp.jpg',quality=90)
+
+# ================ rug3.py
+# rectangle: canonical places of the border lines, measured in the top view of int 390 (px at 420/m)
+exec(open('out/trace/rug2.py').read().split("if __name__")[0])
+R=np.load(S+'rug_reg.npz'); B2=R['B2'].astype(float); OA=R['OA']; OB=R['OB']
+# x of the four upright lines (rug edge, ivory outer, ivory inner; right hand: inner, outer, edge) at two heights, y of the lying lines at two places
+K=900/1.0 # px per metre of the finished picture
+L=[(52,57),(117.7,130.5),(172.6,188.0)]; LY=[(440,520),(361,650),(361,650)]  # left lines: x at y
+Rr=[(859,861),(912.7,917),(963,972)]; RY=[(153,688),(75,761),(60,770)]
+T=[(33,46),(61.7,74.8),(147.5,153)]; TX=[(615,950),(627,910),(675,858)]
+Bb=[(710,688),(783,761),(812,777)]; BX=[(355,748),(440,858),(560,960)]
+line=lambda v,at:(lambda k:(k,v[0]-k*at[0]))((v[1]-v[0])/(at[1]-at[0]))
+VL=[line(v,at) for v,at in zip(L+Rr,LY+RY)]; HL=[line(v,at) for v,at in zip(T+Bb,TX+BX)]
+def cross(v,h): y=0; 
+def cross(v,h): # x = kv*y+cv ; y = kh*x+ch
+    y=(h[0]*v[1]+h[1])/(1-h[0]*v[0]); return v[0]*y+v[1],y
+G=np.array([[cross(v,h) for v in VL] for h in HL]); print(np.round(G[...,0]).astype(int)); print(np.round(G[...,1]).astype(int))
+cx=np.array([0,.150,.279,1.905,2.034,2.184]); cy=np.array([0,.066,.241,1.548,1.723,1.800]); print('canon',cx,cy)
+WC,HC=int(cx[-1]*K),int(cy[-1]*K); 
+def canon(I,order=3,cval=0.):
+    u=(np.arange(WC)+.5)/K; v=(np.arange(HC)+.5)/K; iu=np.interp(u,cx,np.arange(6)); iv=np.interp(v,cy,np.arange(6)); IU,IV=np.meshgrid(iu,iv); x=nd.map_coordinates(G[...,0],[IV,IU],order=1); y=nd.map_coordinates(G[...,1],[IV,IU],order=1)
+    # the kinks of the piecewise map are smoothed away
+    x=nd.gaussian_filter(x,18,mode='nearest'); y=nd.gaussian_filter(y,18,mode='nearest')
+    return np.stack([nd.map_coordinates(I[...,c],[y,x],order=order,mode='constant',cval=cval) for c in range(I.shape[-1])],-1)
+a=canon(A).clip(0,1); b_=canon(B2).clip(0,1); oa=canon(OA.astype(float)[...,None],1,1.)[...,0]>.3; ob=canon(OB.astype(float)[...,None],1,1.)[...,0]>.3
+np.savez_compressed(S+'rug_can.npz',a=a.astype(np.float32),b=b_.astype(np.float32),oa=oa,ob=ob,cx=cx,cy=cy,K=K)
+enc=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
+a1=a.copy(); a1[oa]=[.2,.6,.2]; b1=np.clip(b_*2.2,0,1); b1[ob]=[.2,.6,.2]; T_=np.concatenate([a1,b1],1); im=Image.fromarray((enc(T_)*255).astype(np.uint8)); im.resize((1990,int(1990*im.height/im.width)),Image.LANCZOS).save(S+'zp.jpg',quality=92); print(im.size)
+
+# ================ rug4.py
+import numpy as np, sys
+from PIL import Image
+from scipy import ndimage as nd
+S='out/trace/'
+Z=np.load(S+'rug_can.npz'); a=Z['a'].astype(float); b=Z['b'].astype(float); oa=Z['oa']; ob=Z['ob']; cx,cy,K=Z['cx'],Z['cy'],float(Z['K']); H,W=oa.shape
+enc=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
+ob=ob|(nd.uniform_filter(b.sum(-1),25)<3e-4); yy0,xx0=np.mgrid[0:H,0:W]; ob|=(xx0<600)&(yy0<330); ob=nd.binary_dilation(ob,iterations=13); oa=nd.binary_dilation(oa,iterations=4)
+def white(I,bad,step=30,rad=95,pc=97.0): # local level of the ivory wool, colour by colour
+    J=I[::3,::3]; g=~bad[::3,::3]; ys=np.arange(0,J.shape[0],step//3); xs=np.arange(0,J.shape[1],step//3); r=rad//3; T=np.full((len(ys),len(xs),3),np.nan)
+    for i,y in enumerate(ys):
+        for j,x in enumerate(xs):
+            s=np.s_[max(0,y-r):y+r,max(0,x-r):x+r]; m=g[s]
+            if m.mean()>.12:
+                P=J[s][m]; l=P@np.array([.25,.6,.15]); t=np.percentile(l,pc); T[i,j]=P[l>=t].mean(0)
+    k=np.isfinite(T[...,0]).astype(float); T=np.nan_to_num(T); f=lambda z:nd.gaussian_filter(z,2.2); w=f(k); F=np.stack([f(np.log(T[...,c]+1e-5)*k)/np.maximum(w,1e-6) for c in range(3)],-1); far=w<.02
+    for c in range(3): F[...,c][far]=np.median(F[...,c][~far])
+    yy,xx=np.mgrid[0:H,0:W]/step; return np.exp(np.stack([nd.map_coordinates(F[...,c],[yy,xx],order=1,mode='nearest') for c in range(3)],-1))
+wa,wb=white(a,oa),white(b,ob); na=a/np.maximum(wa,.004); nb=b/np.maximum(wb,.003)
+# the same wool must have the same colour in both: compare where both see it, tone by tone
+both=~oa&~ob; 
+for c in range(3):
+    pa=np.percentile(np.log(na[...,c][both]+.004),np.arange(2,99,4)); pb=np.percentile(np.log(nb[...,c][both]+.004),np.arange(2,99,4)); m=(pa+pb)/2; na[...,c]=np.exp(np.interp(np.log(na[...,c]+.004),pa,m,left=None,right=None)); nb[...,c]=np.exp(np.interp(np.log(nb[...,c]+.004),pb,m))
+lum=np.array([.25,.6,.15]); la=nd.gaussian_filter(a@lum,30); lb=nd.gaussian_filter(b@lum,30); qa=np.where(oa,0,1.45*np.clip(la/.030,0.05,1)); qb=np.where(ob,0,1.0*np.clip(lb/.012,.05,1)); sa=nd.gaussian_filter((qa>=qb).astype(float),6); sa=np.where(oa,0,np.where(ob,1,sa)); seen=~(oa&ob); M=na*sa[...,None]+nb*(1-sa[...,None]); M[~seen]=0
+np.savez_compressed(S+'rug_m.npz',M=M.astype(np.float32),seen=seen)
+V=M.copy()*.62; V[~seen]=[.2,.6,.2]; im=Image.fromarray((enc(np.clip(V,0,1))*255).astype(np.uint8)); im.save(S+'zp.jpg',quality=92); print(im.size,seen.mean())
+
+# ================ rug5.py
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+S='out/trace/'
+Z=np.load(S+'rug_m.npz'); M=Z['M'].astype(float); seen=Z['seen']; H,W=seen.shape; Y,X=np.mgrid[0:H,0:W].astype(float)
+x0,x1,x2,x3=135,251,1714,1830; y0,y1,y2,y3=59,217,1393,1551
+SX,SY=X.copy(),Y.copy(); take=np.zeros((H,W),bool)
+def put(m,sx,sy): SX[m]=sx[m]; SY[m]=sy[m]; take[m]=True
+r=46; yy,xx=np.mgrid[-r:r+1,-r:r+1]; disk=(xx*xx+yy*yy<=r*r)
+sm=seen[::4,::4]; r4=12; yy4,xx4=np.mgrid[-r4:r4+1,-r4:r4+1]; op=nd.binary_opening(np.pad(sm,r4,mode='edge'),(xx4*xx4+yy4*yy4<=r4*r4))[r4:-r4,r4:-r4]; op=nd.zoom(op.astype(float),(H/op.shape[0],W/op.shape[1]),order=1)[:H,:W]>.5
+seen=seen&(op|(X>1714)|(Y>1393)); ok=nd.binary_erosion(seen,iterations=3); look=lambda sx,sy: ok[np.clip(np.rint(sy),0,H-1).astype(int),np.clip(np.rint(sx),0,W-1).astype(int)]
+# field, guard stripes and outer stripes: what a chair hides comes from the turned or mirrored rug
+rest=~ok; hidden=rest.copy()
+for sx,sy in ((W-1-X,1610-Y),(W-1-X,Y),(X,1610-Y)): 
+    m=hidden&look(sx,sy)&(sy>=0)&(sy<H); put(m,sx,sy); hidden&=~m
+print('still hidden',hidden.mean())
+# stripes at both ends always from the right end, which is seen whole
+m=(X<x0); yy=np.where(Y>1355,1610-Y,Y); put(m,W-1-X,np.clip(yy,8,H-1)); m=(X>x3)&(Y>1355); put(m,X,np.clip(1610-Y,8,H-1))
+# ivory border: medallion to medallion. walk along the bottom border's own medallions, to and fro
+med=np.array([775,897,1010,1128,1250,1378.]); 
+def path(k): k=k%10; return k if k<=5 else 10-k
+def run(m,x,cent,k0,sgn,flip): # cent: centres in walking order; unit j runs from cent[j] to cent[j+1]
+    j=np.clip(np.searchsorted(sgn*np.array(cent),sgn*x,side='right')-1,0,len(cent)-2); c=np.array(cent,float); t=(x-c[j])/(c[j+1]-c[j]); a=med[[path(k0+i) for i in range(len(cent))]]; sx=a[j]+(a[j+1]-a[j])*t; put(m,sx,(1610-Y) if flip else Y)
+run((Y>=y0)&(Y<y1)&(X<1348)&(X>=x1),X,[1393,1260,1126,993,860,726,593,460,326,193],0,-1,True)
+run((Y>=y2)&(Y<y3)&(X<820)&(X>=x1),X,[775,659,542,426,309,193],0,-1,False)
+run((Y>=y2)&(Y<y3)&(X>1425)&(X<x2),X,[1378,1510,1641,1772],5,1,False)
+m=(X>=x2)&(X<x3)&(Y>1362)&(Y<y2); put(m,X,287-(Y-1365)*1.112)
+m=(X>=x0)&(X<x1)&(Y>=y1)&(Y<y2); yy=np.where(Y>1362,287-(Y-1365)*1.112,Y); put(m,W-1-X,yy)
+for cxm,sx in (((X>=x0)&(X<x1),W-1-X),((X>=x2)&(X<x3),X)): put(cxm&(Y>=y0)&(Y<y1),sx,Y); put(cxm&(Y>=y2)&(Y<y3),sx,1610-Y)
+# a hidden bit of a border unit is taken from the other side of the border's own middle line
+bad=take&~look(SX,SY); up=(SX>=x2)&(SX<x3); SX=np.where(bad&up,x2+x3-SX,SX); ly=(SY>=y2)&(SY<y3)&~up; SY=np.where(bad&ly,y2+y3-SY,SY)
+m=~ok&(X>=x2)&(X<x3)&(Y>=y1)&(Y<y2)&~take; put(m,x2+x3-X,Y); m=~ok&(Y>=y2)&(Y<y3)&(X>=x1)&(X<x2)&~take; put(m,X,y2+y3-Y)
+# feathered join
+src=np.stack([nd.map_coordinates(M[...,c],[SY,SX],order=1,mode='nearest') for c in range(3)],-1); w=nd.gaussian_filter(take.astype(float),1.6)[...,None]; w=np.where(ok[...,None],w,1.0); F=M*(1-w)+src*w
+# the rug's own edge: no floor may show
+F=F[12:-12,24:-24]; print(F.shape); np.save(S+'rug_full.npy',F.astype(np.float32))
+enc=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
+Image.fromarray((enc(np.clip(F*.62,0,1))*255).astype(np.uint8)).save(S+'zp.jpg',quality=92)
+
+# ================ rug6.py
+# from photograph to wool: the cast goes, every knot gets one of the dyed colours
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+S='out/trace/'
+F=np.load(S+'rug_full.npy').astype(float); F=np.clip(F,.002,1.4); H,W=F.shape[:2]
+lum=F@np.array([.25,.6,.15]); r=np.log((F[...,0]+.012)/(F[...,1]+.012)); bl=np.log((F[...,2]+.012)/(F[...,1]+.012)); w=np.clip(lum,.01,.5)
+lp=lambda z,s:nd.gaussian_filter(z*w,s)/nd.gaussian_filter(w,s)
+out=[]
+for z in (r,bl): l=lp(z,42); m=np.median(z); out.append((z-l)+.30*(l-m)+m*.6)
+r,bl=out
+# light: lift the shape of the drawing, keep the ground dark; a level that wanders is held
+v=np.log(lum+.012); vl=nd.gaussian_filter(v,40); inside=np.zeros((H,W)); inside[215:-215,235:-235]=1; inside=nd.gaussian_filter(inside,3); v=v-(vl-np.median(vl[260:-260,280:-280]))*.75*inside; v=nd.gaussian_filter(v,.55); v=v+.8*(v-nd.gaussian_filter(v,2.2))
+X=np.stack([v,2.1*r,1.7*bl],-1); X=np.stack([nd.gaussian_filter(X[...,0],.5),nd.gaussian_filter(X[...,1],2.0),nd.gaussian_filter(X[...,2],2.0)],-1)
+rng=np.random.default_rng(3); P=X.reshape(-1,3)[rng.integers(0,H*W,60000)]; k=15; C=P[rng.integers(0,len(P),k)]
+for _ in range(60):
+    d=((P[:,None]-C[None])**2).sum(-1); j=d.argmin(1); C=np.array([P[j==i].mean(0) if (j==i).any() else P[rng.integers(len(P))] for i in range(k)])
+C=C[np.argsort(C[:,0])]; d=((P[:,None]-C[None])**2).sum(-1); j=d.argmin(1); print(np.round(np.c_[np.exp(C[:,0])-.012,C[:,1]/2.1,C[:,2]/1.7,np.bincount(j,minlength=k)/len(P)*100],3)); np.savez_compressed(S+'rug_x.npz',X=X.astype(np.float32),C=C)
+
+# ================ rug7.py
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+S='out/trace/'
+Z=np.load(S+'rug_x.npz'); X=Z['X'].astype(float); H,W=X.shape[:2]
+lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); enc=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
+hx=lambda h:lin(np.array([h>>16&255,h>>8&255,h&255])/255)
+# (light, red over green, blue over green) as the photograph shows a wool -> its dye
+WOOL=[(.003,.24,.05,0x15100f),(.012,.05,.42,0x161b2c),(.012,.24,.05,0x1c1514),(.012,.60,.03,0x341416),(.030,.24,.05,0x261a18),(.030,.80,.08,0x4a191a),(.035,.05,.45,0x1b2540),(.065,.26,.05,0x3b2a26),(.060,.62,-.02,0x5c241d),(.075,-.05,.42,0x2b456c),(.115,.26,.05,0x5c463c),(.120,.60,-.10,0x7d452b),(.150,.42,.12,0x86585a),(.200,.24,-.02,0x8a7058),(.240,.05,.12,0x77736e),(.360,.20,.0,0xa99373),(.560,.12,0,0xc9b897),(.95,.08,0,0xe2d6bc)]
+C=np.array([[np.log(l+.012),2.1*r,1.7*b] for l,r,b,_ in WOOL]); 
+# distance to every wool, smoothed a little, so that shapes keep clean edges
+D=np.stack([nd.gaussian_filter(((X-c)**2).sum(-1),.9) for c in C],-1); j=D.argmin(-1)
+n=3; h,w=H//n,W//n; J=j[:h*n,:w*n].reshape(h,n,w,n).transpose(0,2,1,3).reshape(h,w,n*n); cnt=np.stack([(J==i).sum(-1) for i in range(len(C))],-1); K=cnt.argmax(-1)
+# lone knots of another colour inside a plain place are noise of the photograph
+for _ in range(1):
+    same=sum((np.roll(np.roll(K,a,0),b,1)==K).astype(int) for a in (-1,0,1) for b in (-1,0,1))-1; big=np.stack([nd.uniform_filter((K==i).astype(float),3) for i in range(len(C))],-1).argmax(-1); K=np.where(same<=1,big,K)
+pal=np.array([hx(c) for *_,c in WOOL]); rng=np.random.default_rng(8)
+col=pal[K]; ab=nd.gaussian_filter1d(rng.normal(0,1,h),2.2); ab=ab/ab.std()*.05; col=col*(1+ab[:,None,None]+rng.normal(0,.055,(h,w,1)))
+k=4; big=np.repeat(np.repeat(col,k,0),k,1); yy,xx=np.mgrid[0:h*k,0:w*k]; f=((xx%k)+.5)/k; g=((yy%k)+.5)/k; sh=.86+.20*np.sin(np.pi*f)*np.sin(np.pi*g)+.05*(((xx//k)+(yy//k))%2-.5); big=big*sh[...,None]
+big=np.stack([nd.gaussian_filter(big[...,c],.6) for c in range(3)],-1); im=Image.fromarray((enc(np.clip(big,0,1))*255).astype(np.uint8)); print(im.size,'share',np.round(np.bincount(K.ravel(),minlength=len(C))/K.size*100,1))
+im.save('src/art/rug_tyrol.webp',quality=84,method=6); im.resize((1945,int(1945*im.height/im.width)),Image.LANCZOS).save(S+'zp.jpg',quality=92)
+import os; print(os.path.getsize('src/art/rug_tyrol.webp')//1024,'KB')

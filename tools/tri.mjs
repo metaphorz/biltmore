@@ -1,0 +1,8 @@
+import fs from 'fs'
+const [dir, zone, x0, x1, y0, y1, z0, z1] = process.argv.slice(2); const b = [x0, x1, y0, y1, z0, z1].map(Number)
+const S = JSON.parse(fs.readFileSync(dir + '/scene/scene.json')), rd = (f, T) => { const q = fs.readFileSync(dir + '/scene/' + f); return new T(q.buffer, q.byteOffset, q.byteLength / T.BYTES_PER_ELEMENT) }
+const P = rd('pos.bin', Float32Array), I = rd('idx.bin', Uint32Array), M = rd('mat.bin', Uint16Array), T = rd('tint.bin', Uint8Array), N = rd('nrm.bin', Int16Array)
+const z = S.zones.find(q => q.id === zone), out = new Map(), nn = N.length / (P.length / 3)
+for (let i = z.i0; i < z.i0 + z.ni; i += 3) { const v = [0, 1, 2].map(k => I[i + k] + z.v0), p = v.map(a => [P[a * 3], P[a * 3 + 1], P[a * 3 + 2]]), c = [0, 1, 2].map(k => (p[0][k] + p[1][k] + p[2][k]) / 3); if (c[0] < b[0] || c[0] > b[1] || c[1] < b[2] || c[1] > b[3] || c[2] < b[4] || c[2] > b[5]) continue
+  const e = p[1].map((q, k) => q - p[0][k]), f = p[2].map((q, k) => q - p[0][k]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n); const k = (S.mats[M[v[0]]]?.name || S.mats[M[v[0]]]?.n || M[v[0]]) + ' ' + [0, 1, 2].map(j => T[v[0] * 4 + j].toString(16).padStart(2, '0')).join('') + ' n ' + n.map(q => (q / l).toFixed(1)).join(','); const o = out.get(k) || { a: 0, c: 0, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }; o.a += l / 2; o.c++; for (const q of p) for (let j = 0; j < 3; j++) { o.lo[j] = Math.min(o.lo[j], q[j]); o.hi[j] = Math.max(o.hi[j], q[j]) } out.set(k, o) }
+for (const [k, o] of [...out].sort((a, b) => b[1].a - a[1].a).slice(0, 24)) console.log(k.padEnd(34), o.a.toFixed(2).padStart(7), String(o.c).padStart(5), o.lo.map((q, j) => q.toFixed(2) + '..' + o.hi[j].toFixed(2)).join('  '))

@@ -1,0 +1,5 @@
+// walls.mjs id id … [ya yb] : free stretches of every wall between two heights over the floor (default 1.2–2.2 m), in plan pixels
+import { House } from '../src/kit/world.js'; import { freeS } from '../src/kit/arch.js'
+const H = new House(); H.fires = {}; for (const l of ['L1', 'L2', 'L3', 'L4', 'B1', 'shell']) (await import('../src/plan/' + l + '.js')).default(H)
+for (const [k, o] of H.ops) if (o.skip) H.ops.delete(k); H.resolve(); const A = process.argv.slice(2), num = A.filter(a => /^[\d.]+$/.test(a)).map(Number), [ya, yb] = num.length > 1 ? num : [1.2, 2.2], P = p => `(${(p[0] / .1088 + 517).toFixed(1)},${(p[1] / .1072 + 283).toFixed(1)})`
+for (const i of A.filter(a => !/^[\d.]+$/.test(a))) { const r = H.rooms.get(i); if (!r) { console.log('no room', i); continue } const f = r.face, o = []; for (const [a, b] of freeS(f, r.y + ya, r.y + yb, .12)) for (const e of f.E) { const s0 = Math.max(a, f.S[e.i]), s1 = Math.min(b, f.S[e.i + 1]); if (s1 - s0 > .35) o.push(`${P(f.at(s0, e))}–${P(f.at(s1, e))} ${(s1 - s0).toFixed(1)}m`) } console.log(`${i}: ` + o.join('  ')) }

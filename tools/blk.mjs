@@ -1,0 +1,8 @@
+// blk.mjs OUTDIR "px py y" [radius=.35] : every wall piece and block near a point at body height
+import fs from 'node:fs'
+import { Walk, inside } from '../src/view/walk.js'
+const [dir, a, rr] = process.argv.slice(2), m = JSON.parse(fs.readFileSync(dir + '/scene/scene.json')), W = new Walk(m.zones, m.walls), [p, q, y] = a.split(/[ ,]+/).map(Number), x = (p - 517) * .1088, z = (q - 283) * .1072, R = +(rr || .35), P = v => +(v / .1088 + 517).toFixed(1), Q = v => +(v / .1072 + 283).toFixed(1)
+const k = (Math.floor(x / 2) + 2048) * 4096 + Math.floor(z / 2) + 2048, d = (ax, az, cx, cz) => { const dx = cx - ax, dz = cz - az, l = dx * dx + dz * dz, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)) : 0; return Math.hypot(x - ax - dx * t, z - az - dz * t) }
+for (const s of W.hs.get(k) || []) { const e = d(s[0], s[1], s[2], s[3]); if (e < R && s[4] < y + 1.7 && s[5] > y + .38) console.log('wall', e.toFixed(2), 'px', P(s[0]), Q(s[1]), '->', P(s[2]), Q(s[3]), 'y', s[4], s[5]) }
+for (const b of W.hb.get(k) || []) { if (b.y0 > y + 1.7 || b.y1 < y + .38) continue; let e = inside(b.c, x, z) ? 0 : 1e9; for (let i = 0; i < 4; i++) { const u = b.c[i], v = b.c[(i + 1) % 4]; e = Math.min(e, d(u[0], u[1], v[0], v[1])) } if (e < R || inside(b.c, x, z)) console.log('block', b.z, inside(b.c, x, z) ? 'INSIDE' : e.toFixed(2), b.c.map(c => P(c[0]) + ',' + Q(c[1])).join(' '), 'y', b.y0.toFixed(2), b.y1.toFixed(2)) }
+console.log('floor', (f => f ? f.y.toFixed(2) + ' ' + f.f.z + '/' + (f.f.op ? 'op:' + f.f.op : f.f.id) : 'none')(W.floorAt(x, z, y)), 'slide', JSON.stringify(W.slide(x, z, y, .24)))

@@ -1,0 +1,15 @@
+// poke.mjs OUTDIR : parts of rooms (walls, ceilings, furniture) that stick out through the roof or through their own sloping ceiling
+import fs from 'fs'
+import { roofAt as slope } from '../src/kit/ext.js'
+import { FLATS } from '../src/plan/roofs.js'
+const X = p => (p - 517) * .1088, Z = p => (p - 283) * .1072, FL = FLATS.filter(f => f.p).map(f => ({ y: f.y, p: f.p.map(q => [X(q[0]), Z(q[1])]) }))
+const roofAt = (x, z) => { let y = slope(x, z); for (const f of FL) if (f.y > y && inP(f.p, x, z)) y = f.y; return y }
+const dir = process.argv[2], D = dir + '/scene/', s = JSON.parse(fs.readFileSync(D + 'scene.json')), rd = (f, T) => { const b = fs.readFileSync(D + f); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT) }, P = rd('pos.bin', Float32Array)
+const px = x => (x / .1088 + 517).toFixed(0), py = z => (z / .1072 + 283).toFixed(0), out = []
+const inP = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c } return c }
+const extIds = new Set(s.zones.filter(z => z.ext).map(z => z.id)), W = new Map(); for (const l of s.links) for (const [me, ot, F] of [[l.a, l.b, l.q[0]], [l.b, l.a, l.q[1]]]) { if (extIds.has(me) || !extIds.has(ot)) continue; const a = F[0], b = F[1], w = Math.hypot(b[0] - a[0], b[2] - a[2]); if (!W.has(me)) W.set(me, []); W.get(me).push({ c: [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2], t: [(b[0] - a[0]) / w, (b[2] - a[2]) / w], w, y0: a[1] - .6, y1: F[2][1] + .6 }) }
+for (const z of s.zones) { if (z.ext || !z.room || z.room.y + z.room.h < 8) continue; let n = 0, m = 0, q = null
+  for (let i = z.v0; i < z.v0 + z.nv; i++) { const x = P[i * 3], y = P[i * 3 + 1], w = P[i * 3 + 2]; if (y < 8) continue; const R = roofAt(x, w); if (R < -50 || y < R + .04) continue; if ((W.get(z.id) || []).some(o => { const dx = x - o.c[0], dz = w - o.c[1]; return Math.abs(dx * o.t[0] + dz * o.t[1]) < o.w / 2 + .42 && Math.abs(-dx * o.t[1] + dz * o.t[0]) < 2 && y > o.y0 && y < o.y1 })) continue; n++; if (y - R > m) { m = y - R; q = [x, y, w] } }
+  if (n) out.push([m, `${z.id.padEnd(12)} walls ${n} points, up to ${m.toFixed(2)} m over the roof at px ${px(q[0])} py ${py(q[2])} y ${q[1].toFixed(1)}`])
+  if (z.room.cells) for (const i of z.inst) { const L = s.libs[i.h], b = L.box, M = i.m; let w = 0, at = null; for (const [cx, cz] of [[0, 0], [1, 0], [1, 1], [0, 1], [.5, .5]]) for (const cy of [1]) { const v = [b[0] + (b[3] - b[0]) * cx, b[1] + (b[4] - b[1]) * cy, b[2] + (b[5] - b[2]) * cz], p = [0, 1, 2].map(k => M[k] * v[0] + M[3 + k] * v[1] + M[6 + k] * v[2] + M[9 + k]); for (const c of z.room.cells) if (inP(c.p, p[0], p[2])) { const h = c.h[0] * p[0] + c.h[1] * p[2] + c.h[2]; if (p[1] - h > w) { w = p[1] - h; at = p } } } if (w > .06) out.push([w * .5, `${z.id.padEnd(12)} ${L.key.slice(0, 50)} ${w.toFixed(2)} m through the ceiling at px ${px(at[0])} py ${py(at[2])}`]) } }
+out.sort((a, b) => b[0] - a[0]); console.log(out.length, 'finds'); console.log(out.slice(0, +(process.argv[3] || 60)).map(o => o[1]).join('\n'))

@@ -1,0 +1,161 @@
+# name | source | crop left,top,right,bottom in percent (optional) | longest side in pixels
+# c: Wikimedia Commons title, m: / n: museum search result key and number (Cleveland Museum of Art, Art Institute of Chicago; all CC0)
+sargent_gwv|c:Sargent - George Washington Vanderbilt.jpg||760
+sargent_olmsted|c:Frederick Law Olmsted.jpg||1130
+sargent_hunt|c:Sargent - richard-morris-hunt-1895.jpg||1088
+sargent_mrswhv|c:Sargent - Mrs William Henry Vanderbilt, 1888, nr. 211.jpg||1000
+sargent_bacon|c:Mrs. Walter Bacon.jpg||947
+sargent_kissam|c:Sargent - Mrs Benjamin Kissam, 1888, nr. 210.jpg||1000
+whistler_edith|c:Whistler - Ivoire et or. Portrait de Madame Vanderbilt (1899-1902) y515.jpg||648
+whistler_gwv|c:James McNeill Whistler - George W. Vanderbilt 1897-1903.jpg||1000
+whistler_battersea|c:Whistler - Nocturne. Battersea (1872-75) y120.jpg||800
+guy_family|c:Vanderbilt family 1874a.jpg||850
+boldini_edith|c:Edith Stuyvesant Dresser Vanderbilt.jpg||642
+renoir_girl|c:Renoir - Young Algerian Girl - Biltmore Estate.jpg||801
+renoir_child|c:Renoir - Child with a Biscuit (Jean Renoir), 2012.565.jpg||560
+zorn_waltz|c:The Waltz by Anders Zorn 1891 - SMB 142-1902.jpg||1000
+durer1|m:durer_mel:0||560
+durer2|m:durer_knight:0||560
+durer3|m:durer_jerome:2||560
+durer4|m:durer_adam:0||560
+durer5|m:durer_eust:0||560
+durer6|m:durer_apoc:0||560
+durer7|m:durer_rhino:0||560
+durer8|m:durer_virgin:1||560
+durer9|m:durer_virgin:2||560
+durer10|m:durer_coat:0||560
+durer11|m:durer_virgin:5||560
+durer12|m:durer_virgin:3||560
+arch1|m:durer_arch:0||512
+arch2|m:durer_arch:3||512
+arch3|m:durer_arch:4||512
+arch4|m:durer_arch:5||512
+claude1|m:claude_pas:0||512
+claude2|m:claude_pas:3||560
+claude3|m:claude_pas:4||560
+claude4|m:claude_pas:6||560
+claude5|m:claude_pas:7||800
+claude6|m:claude_pas:10||560
+claude7|m:claude_pas:9||512
+earlom1|m:earlom:0||560
+earlom2|m:earlom:1||560
+earlom3|m:earlom:2||560
+earlom4|m:earlom:3||560
+earlom5|m:earlom:4||560
+earlom6|m:earlom:5||560
+earlom7|m:earlom:9||560
+earlom8|m:earlom:11||560
+morland1|m:morland:1||700
+morland2|m:morland:2||512
+morland3|m:morland:3||512
+morland4|m:morland:4||512
+morland5|m:morland:5||512
+ward1|n:p_ward:0||560
+smith1|n:p_smith:3||512
+smith2|n:p_smith:4||512
+hopp1|n:p_hopp:0||512
+hopp2|n:p_hopp:1||512
+hopp3|n:p_hopp:2||512
+hopp4|n:p_hopp:3||512
+hopp5|n:p_hopp:4||512
+hopp6|n:p_hopp:6||512
+raph1|m:raph:0||512
+raph2|n:p_raph2:0||560
+raph3|n:p_raph2:2||560
+raph4|n:p_raph2:3||560
+raph5|m:raph:5||512
+raph6|n:p_raph2:4||560
+gains1|m:gains:0||560
+gains2|m:gains:1||560
+gains3|m:gains:2||560
+gains4|m:gains:4||700
+gains5|m:gains:5||512
+gains6|m:gains:8||700
+watson1|m:watson:0||560
+watson2|m:watson:1||560
+watson3|m:watson:2||560
+watson4|m:watson:4||560
+watson5|m:watson:5||512
+watson6|m:watson:6||512
+vandyck1|m:vandyck:0||512
+vandyck2|m:vandyck:1||512
+vandyck3|m:vandyck:4||512
+vandyck4|m:vandyck:5||512
+vandyck5|m:vandyck:3||560
+vandyck6|m:vandyck:2||560
+stubbs1|m:stubbs:0||512
+stubbs2|m:stubbs:1||512
+stubbs3|m:stubbs:5||512
+stubbs4|m:stubbs:4||512
+stubbs5|m:stubbs:8||512
+race1|m:alken:1||560
+race2|m:alken:2||560
+race3|m:alken:3||560
+fox1|n:p_hunt:0||640
+fox2|n:p_hunt:1||640
+fox3|n:p_hunt:2||640
+fox4|n:p_hunt:3||640
+coach1|n:p_coach:0||512
+coach2|n:p_coach:2||512
+coach3|n:p_coach:3||560
+piran1|m:piran:0||560
+piran2|m:piran:1||560
+piran3|m:piran:2||560
+piran4|m:piran:3||560
+piran5|m:piran:5||560
+whist1|m:whist:1||512
+whist2|m:whist:3||512
+whist3|m:whist:4||512
+whist4|m:whist:2||512
+callot1|m:callot:0||512
+callot2|m:callot:2||512
+callot3|m:callot:4||512
+hogarth1|m:hogarth:0||512
+hogarth2|m:hogarth:4||512
+hogarth3|m:hogarth:6||512
+canal1|n:p_views2:0||512
+canal2|n:p_views2:1||512
+canal3|n:p_views2:4||512
+meryon1|n:p_views:0||512
+meryon2|n:p_chantl:5||512
+versailles|n:p_chantl:1||512
+watteau1|n:p_wat:0||512
+frago1|n:p_frago:0||512
+boucher1|n:p_boucher:1||560
+devon|n:p_mez:2||640
+harring|n:p_mez:3||640
+airpump|n:p_mez:4||560
+redoute1|n:p_bot:0||512
+redoute2|n:p_bot:1||512
+sea1|n:p_ship:1||700
+sea2|n:p_ship:6||700
+sea3|n:p_ship:9||800
+sea4|n:p_ship:8||700
+land1|n:p_land:0||700
+land2|n:p_land:5||700
+land3|n:p_land2:0||700
+land4|n:p_dog:11||700
+land5|n:p_horse:6||700
+land6|n:p_land2:3||560
+flower1|n:p_still:0||560
+flower2|n:p_still:1||560
+port1|n:p_port2:1||700
+port2|n:p_port3:0||760
+port3|n:p_child:0||700
+port4|n:p_port:0||560
+port5|n:p_port:3||560
+port6|n:p_port2:7||700
+port7|n:p_port2:0||760
+horse1|n:p_horse:7||700
+cow1|n:p_cow:0||700
+map1|n:p_map:0||560
+jap1|n:p_jap:5||512
+jap2|n:p_jap:7||512
+jap3|n:p_jap:8||512
+napol|n:p_nap:0||512
+audubon1|m:audubon:0||700
+# tapestries of the same school and subject, standing in for hangings no free photograph shows whole
+tap_vulcan3|t:t_b:11||1300
+tap_vulcan4|t:t_b:10||1200
+tap_vulcan5|t:t_b:0||1100
+tap_charity|t:t_b:4||1100

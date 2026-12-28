@@ -1,0 +1,4 @@
+// inst.mjs OUTDIR room [regex] : what stands or hangs in a room (plan px, height above its floor, heading in degrees)
+import fs from 'fs'
+const [, , dir, id, re] = process.argv, s = JSON.parse(fs.readFileSync(dir + '/scene/scene.json')), R = new RegExp(re || '.')
+for (const z of s.zones.filter(z => z.id === id)) { for (const i of z.inst) { const L = s.libs[i.h]; if (!R.test(L.key)) continue; const m = i.m; console.log((m[9] / .1088 + 517).toFixed(0).padStart(5), (m[11] / .1072 + 283).toFixed(1).padStart(6), (m[10] - (z.room ? z.room.y : 0)).toFixed(2).padStart(6), String(Math.round(Math.atan2(m[6], m[8]) * 180 / Math.PI)).padStart(5), L.key.slice(0, 90)) } for (const a of z.art || []) if (R.test('art ' + a.n)) console.log((a.p[0] / .1088 + 517).toFixed(0).padStart(5), (a.p[2] / .1072 + 283).toFixed(1).padStart(6), (a.p[1] - (z.room ? z.room.y : 0)).toFixed(2).padStart(6), '     art', a.n, a.w.toFixed(2), 'x', a.h.toFixed(2)) }

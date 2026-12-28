@@ -1,0 +1,6 @@
+// fl.mjs OUTDIR "px py" ["px py"…] : every floor above a point; or  fl.mjs OUTDIR x px py0 py1 step | y py px0 px1 step : floors along a line; add "w" for what blocks a body standing there
+import fs from 'node:fs'
+import { Walk, inside } from '../src/view/walk.js'
+const [dir, a, ...r] = process.argv.slice(2), m = JSON.parse(fs.readFileSync(dir + '/scene/scene.json')), W = new Walk(m.zones, m.walls), X = v => (v - 517) * .1088, Z = v => (v - 283) * .1072
+const at = (p, q) => { const x = X(p), z = Z(q), L = W.floors.filter(f => inside(f.P, x, z) && !(f.H && f.H.some(h => inside(h, x, z)))).map(f => [W.yAt(f, x, z), f]).sort((u, v) => u[0] - v[0]); return L.map(([y, f]) => { let s = y.toFixed(2) + ' ' + f.z + '/' + (f.op ? 'op:' + f.op : f.id || '?'); if (r.includes('w')) { const g = W.slide(x, z, y, .22); s += g ? (Math.hypot(g[0] - x, g[1] - z) > .01 ? ' pushed ' + Math.hypot(g[0] - x, g[1] - z).toFixed(2) : '') : ' NO ROOM' } return s }).join(' | ') || '-' }
+if (a === 'x' || a === 'y') { const [c, p0, p1, st] = r.map(Number); for (let t = p0; t <= p1 + 1e-6; t += st || 1) console.log(a === 'x' ? `${c} ${t.toFixed(1)}` : `${t.toFixed(1)} ${c}`, a === 'x' ? at(c, t) : at(t, c)) } else for (const s of [a, ...r]) { if (s === 'w') continue; const [p, q] = s.split(/[ ,]+/).map(Number); console.log(s, at(p, q)) }

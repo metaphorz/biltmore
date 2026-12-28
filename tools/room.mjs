@@ -1,0 +1,5 @@
+// room.mjs id id … : outline in metres (x north, z east), floor level, height, openings
+import { House } from '../src/kit/world.js'
+const H = new House(); H.fires = {}; for (const l of ['L1', 'L2', 'L3', 'L4', 'B1', 'shell']) (await import('../src/plan/' + l + '.js')).default(H)
+for (const [k, o] of H.ops) if (o.skip) H.ops.delete(k); H.resolve()
+for (const i of process.argv.slice(2)) { const r = H.rooms.get(i); if (!r) { console.log('no room', i); continue } console.log(`## ${i} "${r.name}" y ${r.y} h ${r.h} area ${r.area.toFixed(1)}  px ` + r.pts.map(p => `(${(p[0] / .1088 + 517).toFixed(1)},${(p[1] / .1072 + 283).toFixed(1)})`).join('') + '  m ' + r.pts.map(p => `(${p[0].toFixed(1)},${p[1].toFixed(1)})`).join('')); for (const [k, o] of H.ops) for (const s of [0, 1]) if (o.side[s] && o.side[s].f.owner.id === i) console.log(`   ${k} ${o.kind} at (${o.x},${o.y}) ${o.ax} w${o.w} y ${(o.y0 - r.y).toFixed(2)}..${(o.y1 - r.y).toFixed(2)} -> ${o.side[1 - s] ? o.side[1 - s].f.owner.id : '-'}${o.jib ? ' JIB' : ''}`) }

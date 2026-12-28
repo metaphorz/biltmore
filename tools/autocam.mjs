@@ -1,0 +1,17 @@
+// autocam.mjs out.json id id:1 … : a camera in a corner of each room (id:k picks the k-th best corner), read from the built scene so that it avoids furniture
+import fs from 'fs'
+import { load } from './ray.mjs'
+let RAY = null
+const S = JSON.parse(fs.readFileSync((process.env.SC || process.env.OUT) + '/scene/scene.json')), Z = new Map(S.zones.map(z => [z.id, z])), out = []
+const inP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c }
+const sd = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t) }
+for (const a of process.argv.slice(3)) { const [id, k = 0] = a.split(':'), z = Z.get(id); if (!z || !z.room) { console.log('no zone', id); continue } const R = z.room, P = R.poly, e = R.y + 1.6, C = [], xs = P.map(p => p[0]), zs = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), n = 26, far = []
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const x = x0 + (x1 - x0) * i / n, w = z0 + (z1 - z0) * j / n; if (!inP(P, x, w)) continue; far.push([x, w]); let d = 1e9; for (let q = 0; q < P.length; q++) d = Math.min(d, sd([x, w], P[q], P[(q + 1) % P.length])); for (const b of z.block || []) if (b.y0 < e + .2 && b.y1 > R.y + .9) { const c = b.c; if (inP(c, x, w)) d = 0; else for (let q = 0; q < c.length; q++) d = Math.min(d, sd([x, w], c[q], c[(q + 1) % c.length])) } if (d > .32) C.push([x, w, d]) }
+  if (!C.length) { console.log('no place in', id); C.push([(x0 + x1) / 2, (z0 + z1) / 2, 0]) }
+  const sc = c => { let s = 0, m = 0; for (const f of far) { const d = Math.hypot(f[0] - c[0], f[1] - c[1]); s += d; m = Math.max(m, d) } return s / far.length + m * .3 }; C.forEach(c => c.push(sc(c))); C.sort((a, b) => b[3] - a[3]); const pick = [C[0]]; for (const c of C) if (pick.every(q => Math.hypot(q[0] - c[0], q[1] - c[1]) > Math.max(1, (x1 - x0 + z1 - z0) * .22))) pick.push(c)
+  let g = [0, 0]; for (const f of far) { g[0] += f[0] / far.length; g[1] += f[1] / far.length }
+  // free view: no curtain, door leaf or lamp right in front of the camera
+  RAY ||= load(process.env.SC || process.env.OUT, null, true); const clear = c => { const d0 = Math.atan2(g[1] - c[1], g[0] - c[0]); let m = 1e9, s = 0; for (const a of [-.5, -.25, 0, .25, .5]) for (const v of [-.18, 0]) { const h = RAY.hit([c[0], e, c[1]], [Math.cos(d0 + a), v, Math.sin(d0 + a)], 1, id)[0], t = h ? h.t : 9; m = Math.min(m, t); s += Math.min(t, 3) } return m > .8 ? s : 0 }
+  const ok = C.filter((c, i) => i < 40 && i % 4 === 0).concat(pick).map(c => [c, clear(c)]).filter(v => v[1] > 0).sort((a, b) => b[0][3] * Math.min(1, b[1] / 20) - a[0][3] * Math.min(1, a[1] / 20)).map(v => v[0]), use = []; for (const c of ok) if (use.every(q => Math.hypot(q[0] - c[0], q[1] - c[1]) > 1.2)) use.push(c)
+  const lst = use.length ? use : pick, c = lst[Math.min(+k, lst.length - 1)]; out.push({ name: id + (k ? '_' + k : ''), eye: [+c[0].toFixed(2), +e.toFixed(2), +c[1].toFixed(2)], look: [+g[0].toFixed(2), +(R.y + Math.min(1.45, R.h * .42)).toFixed(2), +g[1].toFixed(2)], fov: R.area < 12 ? 95 : 82 }) }
+fs.writeFileSync(process.argv[2], JSON.stringify(out)); console.log(out.length, 'cameras')

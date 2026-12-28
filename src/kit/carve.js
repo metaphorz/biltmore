@@ -1,0 +1,55 @@
+// carve.js : removes the parts of surfaces that lie inside other volumes (roofs inside rooms, outside walls between two blocks, ground under the cellars)
+import { X, Z, inPoly } from './arch.js'
+import { M4 } from './geo.js'
+import { facets, convex, cellsOf, ceilAt } from './attic.js'
+import { OWN } from '../plan/attic.js'
+const mix = (a, b, t) => { const o = new Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] + (b[i] - a[i]) * t; return o }
+const cut3 = (P, h) => { const D = P.map(p => h[0] * p[0] + h[1] * p[1] + h[2] * p[2] + h[3]), A = [], B = []; let pos = 0, neg = 0; for (let i = 0; i < P.length; i++) { const d = D[i], j = (i + 1) % P.length, e = D[j]; if (d >= -1e-6) A.push(P[i]); if (d <= 1e-6) B.push(P[i]); if (d > 1e-6) pos++; if (d < -1e-6) neg++; if ((d > 1e-6 && e < -1e-6) || (d < -1e-6 && e > 1e-6)) { const m = mix(P[i], P[j], d / (d - e)); A.push(m); B.push(m) } } return [pos && A.length > 2 ? A : null, neg && B.length > 2 ? B : null] }
+// convex solid from a plan polygon (counter-clockwise in x,z), grown by e, between two planes
+// (x : for each plane, how much further out it stands for surfaces that cross it, and for surfaces parallel to it)
+export const solid = (P, lo, hi, e, tag, x = null) => { const hs = P.map((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), a = -(q[1] - p[1]) / l, c = (q[0] - p[0]) / l; return [a, 0, c, -(a * p[0] + c * p[1]) + (Array.isArray(e) ? e[i] : e)] }); if (Array.isArray(e)) e = .012; if (x) e = .05; hs.push([-lo[0], 1, -lo[1], -lo[2]], [hi[0], -1, hi[1], hi[2]]); const xs = P.map(p => p[0]), zs = P.map(p => p[1]), ys = (h, k) => Math[k](...P.map(p => h[0] * p[0] + h[1] * p[1] + h[2])); return { hs, tag, x, b: [Math.min(...xs) - e, ys(lo, 'min') - (x ? .05 : 0), Math.min(...zs) - e, Math.max(...xs) + e, ys(hi, 'max') + (x ? .05 : 0), Math.max(...zs) + e] } }
+// false when one side plane of the solid has the whole triangle on its outer side
+const touch = (hs, p, x) => { for (let k = 0; k < hs.length; k++) { let h = hs[k]; if (x) { const q = Math.max(x[k][0], x[k][1]); if (q) h = [h[0], h[1], h[2], h[3] + q] } if (h[0] * p[0][0] + h[1] * p[0][1] + h[2] * p[0][2] + h[3] <= 1e-5 && h[0] * p[1][0] + h[1] * p[1][1] + h[2] * p[1][2] + h[3] <= 1e-5 && h[0] * p[2][0] + h[1] * p[2][1] + h[2] * p[2][2] + h[3] <= 1e-5) return false } return true }
+export function carveGeo (g, sol, own = null) {
+  const C = 4, G = new Map(); sol.forEach((s, k) => { for (let i = Math.floor(s.b[0] / C); i <= Math.floor(s.b[3] / C); i++) for (let j = Math.floor(s.b[2] / C); j <= Math.floor(s.b[5] / C); j++) { const q = i * 4096 + j; if (!G.has(q)) G.set(q, []); G.get(q).push(k) } })
+  const W = [0, 1, 2].map(k => Math.min(...sol.map(s => s.b[k]))), Y = [3, 4, 5].map(k => Math.max(...sol.map(s => s.b[k])))
+  const n0 = g.ni, X0 = g.X, keep = []; let gone = 0, cutn = 0; const add = []
+  for (let i = 0; i < n0; i += 3) { const t = [X0[i], X0[i + 1], X0[i + 2]], p = t.map(v => [g.P[v * 3], g.P[v * 3 + 1], g.P[v * 3 + 2]]), b = [0, 1, 2].map(k => Math.min(p[0][k], p[1][k], p[2][k])), e = [0, 1, 2].map(k => Math.max(p[0][k], p[1][k], p[2][k])), S = new Set()
+    if (b[0] < Y[0] && e[0] > W[0] && b[1] < Y[1] && e[1] > W[1] && b[2] < Y[2] && e[2] > W[2]) for (let u = Math.floor(Math.max(b[0], W[0]) / C); u <= Math.floor(Math.min(e[0], Y[0]) / C); u++) for (let v = Math.floor(Math.max(b[2], W[2]) / C); v <= Math.floor(Math.min(e[2], Y[2]) / C); v++) for (const k of G.get(u * 4096 + v) || []) { const s = sol[k]; if (s.b[0] < e[0] && s.b[3] > b[0] && s.b[1] < e[1] && s.b[4] > b[1] && s.b[2] < e[2] && s.b[5] > b[2] && !(own && own(i, s)) && touch(s.hs, p, s.x)) S.add(k) }
+    if (!S.size) { keep.push(t[0], t[1], t[2]); continue }
+    const u1 = p[1].map((v, k) => v - p[0][k]), u2 = p[2].map((v, k) => v - p[0][k]), nn = [u1[1] * u2[2] - u1[2] * u2[1], u1[2] * u2[0] - u1[0] * u2[2], u1[0] * u2[1] - u1[1] * u2[0]], nl = Math.hypot(...nn) || 1, off = (s, q) => { const h = s.hs[q]; if (!s.x) return h; const c = Math.abs(nn[0] * h[0] + nn[1] * h[1] + nn[2] * h[2]) / nl / Math.hypot(h[0], h[1], h[2]), v = s.x[q][c < .3 ? 0 : 1]; return v ? [h[0], h[1], h[2], h[3] + v] : h }
+    let L = [t.map(v => [g.P[v * 3], g.P[v * 3 + 1], g.P[v * 3 + 2], g.N[v * 3], g.N[v * 3 + 1], g.N[v * 3 + 2], g.T[v * 2], g.T[v * 2 + 1], g.LU[v * 2], g.LU[v * 2 + 1]])], ch = false
+    for (const k of S) { const nx = []; for (const P of L) { const o = []; let cur = P; for (let q = 0; q < sol[k].hs.length; q++) { const [a, c] = cut3(cur, off(sol[k], q)); if (c) o.push(c); cur = a; if (!cur) break } if (!cur) nx.push(P); else { ch = true; nx.push(...o) } } L = nx }
+    if (!ch) { keep.push(t[0], t[1], t[2]); continue } if (!L.length) { gone++; continue } cutn++
+    add.push({ t: t[0], L }) }
+  if (!gone && !cutn) return [0, 0]; const X1 = []; for (const { t, L } of add) { const m = g.M[t], c = g.C[t], l = g.LC[t]; for (const P of L) { const id = P.map(q => { if (g.nv >= g.cap) g._grow(); const i = g.nv++; for (let k = 0; k < 3; k++) { g.P[i * 3 + k] = q[k]; g.N[i * 3 + k] = q[3 + k] } g.T[i * 2] = q[6]; g.T[i * 2 + 1] = q[7]; g.LU[i * 2] = q[8]; g.LU[i * 2 + 1] = q[9]; g.M[i] = m; g.C[i] = c; g.LC[i] = l; return i }); for (let k = 1; k + 1 < id.length; k++) X1.push(id[0], id[k], id[k + 1]) } }
+  const N = new Uint32Array(keep.length + X1.length + 30); N.set(keep); N.set(X1, keep.length); g.X = N; g.ni = keep.length + X1.length; g.icap = N.length; return [gone, cutn]
+}
+export function carve (H, skip = {}, log = () => {}) {
+  const rooms = [], cellar = [], on = (P, p, q) => { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), t = ((m[0] - a[0]) * dx + (m[1] - a[1]) * dz) / l; if (t > -.01 && t < l + .01 && Math.abs((m[0] - a[0]) * dz - (m[1] - a[1]) * dx) / l < .006) return true } return false }
+  for (const r of H.rooms.values()) { if (r.shell) continue; const s = skip[r.id]; if (s === true) continue; const lo = [0, 0, r.y + .012], P0 = r.pts.map(p => [p[0], p[1]]), cells = r.cells || convex(P0).flatMap(P => cellsOf(P, r.y, r.y1, [], 0, null, OWN[r.id]))
+    for (const c of cells) for (const P of convex(c.P)) { const own = P.map((p, i) => on(P0, p, P[(i + 1) % P.length])); rooms.push(solid(P, lo, [c.h[0], c.h[1], c.h[2] - .012], own.map(o => o ? -.012 : .012), r.id, [...own.map(o => o ? [.015, 0] : [0, 0]), [.015, .042], [.015, 0]])) }
+    if (r.y < -1) for (const P of convex(P0)) cellar.push(solid(P, [0, 0, r.y - .4], [0, 0, r.y1 + .12], .28, r.id)) }
+  const FC = facets()
+  // doorways between two rooms: outside walls and the ground run through the thickness of the wall between them
+  for (const op of H.ops.values()) { const [p, q] = op.side; if (!p || !q || op.dead || op.rake || p.f.owner.shell || q.f.owner.shell || p.f.owner === q.f.owner) continue; const m = op.side.map(s => [s.pts[0], s.pts[s.pts.length - 1]].map(v => [v.x, v.z])), P = [m[0][0], m[0][1], m[1][1], m[1][0]], F = P.reduce((t, a, i) => { const b = P[(i + 1) % 4]; return t + a[0] * b[1] - b[0] * a[1] }, 0); if (Math.abs(F) < .02) continue; if (F < 0) P.reverse() /* the edges along the rooms stay 0 and 2 */
+    const n = op.T.length - 1, top = (op.qtop ?? op.y1) - .012, tp = op.T.map(t => Math.min(top, op.topT(t) - .012)) /* a round head under a roof: strips that follow it, or its corners cut holes into the slates */
+    if (op.y1 > 12 && n > 3 && op.side.every(s => s.pts.length === n + 1) && Math.max(...tp) - Math.min(...tp) > .2) { const m = Math.min(12, n), at = Array.from({ length: m + 1 }, (_, k) => Math.round(k * n / m)); for (let k = 0; k < m; k++) { const [i, j] = [at[k], at[k + 1]], Q = [[p, i], [p, j], [q, j], [q, i]].map(([s, u]) => [s.pts[u].x, s.pts[u].z]), A = Q.reduce((t, a, u) => { const b = Q[(u + 1) % 4]; return t + a[0] * b[1] - b[0] * a[1] }, 0); if (Math.abs(A) < 1e-4) continue; if (A < 0) Q.reverse(); rooms.push(solid(Q, [0, 0, op.y0 + .012], [0, 0, Math.max(...tp.slice(i, j + 1))], [.02, k === m - 1 ? -.012 : 0, .02, k ? 0 : -.012], 'op:' + op.id)) } }
+    else rooms.push(solid(P, [0, 0, op.y0 + .012], [0, 0, top], [.02, -.012, .02, -.012], 'op:' + op.id))
+    if (top > 11) { // the head of a door close to the eaves comes out through the slates: they stay whole there
+      let lo = 99; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const a = i / 8, b = j / 4, w = k => (P[0][k] * (1 - a) + P[1][k] * a) * (1 - b) + (P[3][k] * (1 - a) + P[2][k] * a) * b, x = w(0), z = w(1); let y = -99; for (const f of FC) if (inPoly(f.P, x, z)) y = Math.max(y, f.h[0] * x + f.h[1] * z + f.h[2]); if (y > op.y0) lo = Math.min(lo, y) } if (lo < top + .02) { for (const s of rooms) if (s.tag === 'op:' + op.id) s.eave = true; log('door under the slates', op.id, lo.toFixed(2), top.toFixed(2)) } }
+    if (op.y0 < -1) cellar.push(solid(P, [0, 0, op.y0 - .4], [0, 0, op.y1 + .12], .28, 'op:' + op.id)) }
+  for (const p of H.pits || []) cellar.push(solid(p.P, [0, 0, p.y0], [0, 0, p.y1], .004, 'pit'))
+  const roofs = facets().map(f => solid(f.P, [0, 0, Math.min(...f.P.map(p => f.h[0] * p[0] + f.h[1] * p[1] + f.h[2])) - 14], [f.h[0], f.h[1], f.h[2] - .13], -.004, f.id)); for (const s of roofs) s.roof = true; const res = []; const T0 = Date.now()
+  for (const z of H.zones.values()) { if (!z.ext) continue; const n = z.id === 'land' ? carveGeo(z.g, cellar) : z.roof ? carveGeo(z.g, [...rooms.filter(s => !s.eave), ...(z.id === 'roof' ? roofs : [])], z.g.flats ? (i, s) => s.roof && z.g.flats.some(f => i >= f[0] && i < f[1]) : null) : carveGeo(z.g, rooms.filter(s => !(skip[s.tag] || []).includes?.(z.id))); if (n[0] + n[1]) res.push(`${z.id} -${n[0]} ~${n[1]} ${Date.now() - T0}ms`) }
+  // the hidden stair hangs in the front loggia in a casing: the loggia's wall must not run through its steps
+  { const f = H.rooms.get('floggia'), k = H.rooms.get('stairB'); if (f && k) { const n = carveGeo(f.z.g, [solid([[X(208), Z(332.6)], [X(223.1), Z(332.6)], [X(223.1), Z(338)], [X(208), Z(338)]] /* as far as the casing reaches, r_loggia.js */, [0, 0, k.y + .012], [0, 0, 4.99], 0, 'stairB')]); res.push(`floggia -${n[0]} ~${n[1]}`) } }
+  log('carved', res.join(', ')); return res
+}
+
+// library pieces of the outside that end up inside a room (the end of a cornice that runs into the main roof …): nobody can see them, but they would shade the room's walls
+export function hidden (H, log) {
+  const R = [...H.rooms.values()].filter(r => !r.shell && !/loggia|porch|lgend|vestib|bvest/.test(r.id)); let n = 0
+  for (const z of H.zones.values()) { if (!z.ext || z.roof || z.veg) continue; z.inst = z.inst.filter(i => { const b = H.lib.list[i.h].b, p = M4.p(i.m, ...b[0].map((v, k) => (v + b[1][k]) / 2)); for (const r of R) { if (p[1] < r.y + .1 || p[1] > r.y1 - .1 || !inPoly(r.pts, p[0], p[2])) continue; const h = r.cells ? ceilAt(r, p[0], p[2]) : r.y1; if (h == null || p[1] > h - .1) continue; n++; return false } return true }) }
+  if (n) log('dropped', n, 'outside pieces hidden in rooms')
+}

@@ -1,0 +1,6 @@
+// picover.mjs : framed pictures that run into each other on one wall. node tools/picover.mjs SCENEDIR
+import fs from 'node:fs'
+const s = JSON.parse(fs.readFileSync(process.argv[2] + '/scene.json')), P = [], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+for (const z of s.zones) for (const q of z.inst) { const l = s.libs[q.h]; if (!l.key.startsWith('frame|')) continue; const m = q.m, b = l.box, k = Math.hypot(m[0], m[1], m[2]); P.push({ z: z.id, x: m.slice(0, 3).map(v => v / k), y: m.slice(3, 6), n: m.slice(6, 9), c: m.slice(9, 12), w: (b[3] - b[0]) * k, h: (b[4] - b[1]) * k }) }
+let k = 0; const by = {}; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], d = [0, 1, 2].map(q => b.c[q] - a.c[q]); if (Math.hypot(...d) > 6 || dot(a.n, b.n) < .98 || Math.abs(dot(d, a.n)) > .08) continue; const u = (a.w + b.w) / 2 - Math.abs(dot(d, a.x)), v = (a.h + b.h) / 2 - Math.abs(dot(d, a.y)); if (u > .002 && v > .002) { k++; (by[a.z] ??= []).push(`px ${(a.c[0] / .1088 + 517).toFixed(1)} py ${(a.c[2] / .1072 + 283).toFixed(1)} h ${a.c[1].toFixed(2)}: ${(u * 100).toFixed(0)} x ${(v * 100).toFixed(0)} cm`) } }
+for (const z in by) console.log(z, by[z].length, '|', by[z].slice(0, 6).join(' | ')); console.log(k, 'overlapping pairs of', P.length, 'framed pictures')

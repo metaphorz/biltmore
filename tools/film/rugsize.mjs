@@ -1,0 +1,6 @@
+// rugsize.mjs [OUTDIR] : how large each rug picture lies in the rooms: name, widest use in metres, rooms
+import fs from 'fs'
+const D = process.argv[2] || 'out/fm', B = D + '/scene/', S = JSON.parse(fs.readFileSync(B + 'scene.json')), rd = (f, T) => { const b = fs.readFileSync(B + f + '.bin'); return new T(b.buffer, b.byteOffset, b.length / T.BYTES_PER_ELEMENT) }, P = rd('pos', Float32Array), U = rd('uv', Float32Array), M = rd('mat', Uint16Array), G = {}
+for (const z of S.zones) { const by = {}; for (let v = z.v0; v < z.v0 + z.nv; v++) { const m = M[v]; if (m < 0x8000 || m >= 0xff00) continue; const nm = S.pics[m - 0x8000].f.split('/').pop().replace('.webp', ''); if (nm.startsWith('rug_')) (by[nm] = by[nm] || []).push(v) }
+  for (const [nm, V] of Object.entries(by)) for (let i = 0; i + 1 < V.length; i++) { const a = V[i], b = V[i + 1]; if (b !== a + 1) continue; const du = Math.abs(U[a * 2] - U[b * 2]), dv = Math.abs(U[a * 2 + 1] - U[b * 2 + 1]); if ((du < .2 && dv < .2) || (du > .01 && dv > .01)) continue; const d = Math.hypot(...[0, 1, 2].map(k => P[a * 3 + k] - P[b * 3 + k])); (G[nm] = G[nm] || {}), G[nm][z.id] = G[nm][z.id] || [0, 0]; const e = G[nm][z.id]; if (du > .2) e[0] = Math.max(e[0], d / du); else e[1] = Math.max(e[1], d / dv) } }
+console.log(JSON.stringify(G, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v))

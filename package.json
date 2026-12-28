@@ -1,0 +1,17 @@
+{
+ "name": "biltmore-house-model",
+ "version": "1.0.0",
+ "description": "Unofficial model of Biltmore House, built by code, to walk through in a browser",
+ "directories": {
+  "doc": "docs"
+ },
+ "author": "Michael Lomuscio",
+ "license": "MIT",
+ "homepage": "https://michaellomuscio.github.io/biltmore-house-model/",
+ "type": "module",
+ "dependencies": {
+  "earcut": "^3.3.0",
+  "esbuild": "^0.28.2"
+ },
+ "private": true
+}

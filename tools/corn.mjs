@@ -1,0 +1,11 @@
+// rooms whose cornice (last 30 cm below the ceiling, within 30 cm of the wall) faces up or into the wall instead of down and into the room
+import fs from 'fs'
+const D=process.argv[2]||'out/fm',d=D+'/scene/',S=JSON.parse(fs.readFileSync(d+'scene.json')),rd=(n,T,o,c)=>{const f=fs.openSync(d+n+'.bin'),b=Buffer.alloc(c*T.BYTES_PER_ELEMENT);fs.readSync(f,b,0,b.length,o*T.BYTES_PER_ELEMENT);fs.closeSync(f);return new T(b.buffer,b.byteOffset,c)}, R=[]
+for(const z of S.zones){const r=z.room;if(!r||!r.poly||z.ext)continue;const P=rd('pos',Float32Array,z.v0*3,z.nv*3),I=rd('idx',Uint32Array,z.i0,z.ni),M=rd('mat',Uint16Array,z.v0,z.nv),y1=r.y+r.h,E=r.poly.map((a,i)=>[a,r.poly[(i+1)%r.poly.length]]);let good=0,bad=0
+for(let t=0;t<I.length;t+=3){const p=[0,1,2].map(k=>[P[I[t+k]*3],P[I[t+k]*3+1],P[I[t+k]*3+2]]);if(p.some(q=>q[1]<y1-.3||q[1]>y1-.004))continue;const m=[0,1,2].map(k=>(p[0][k]+p[1][k]+p[2][k])/3)
+let bd=9,n=null;for(const[a,b]of E){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.3)continue;const s=((m[0]-a[0])*dx+(m[2]-a[1])*dz)/L;if(s<-.05||s>L+.05)continue;const o=((m[0]-a[0])*-dz+(m[2]-a[1])*dx)/L;if(Math.abs(o)<bd){bd=Math.abs(o);n=[-dz/L,dx/L,o]}}
+if(!n||bd>.3||bd<.004)continue;const e=[0,1,2].map(k=>p[1][k]-p[0][k]),f=[0,1,2].map(k=>p[2][k]-p[0][k]),c=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],A=Math.hypot(...c)/2;if(A<1e-7)continue;const s=Math.sign(n[2])||1,inw=(c[0]*n[0]+c[2]*n[1])*s/2/A,dn=-c[1]/2/A;if(inw+dn>.3)good+=A;else if(inw+dn<-.3){bad+=A;if(process.argv[3]===z.id){const mi=M[I[t]],k=(S.mats[mi]?.n||S.mats[mi]?.name||'pic')+' y '+(m[1]-y1).toFixed(2)+' ny '+(c[1]/2/A).toFixed(1);const h=(globalThis.HH??={});(h[k]??=[0,0,'']);h[k][0]+=A;h[k][1]++;h[k][2]=(m[0]/.1088+517).toFixed(1)+','+(m[2]/.1072+283).toFixed(1)}}}
+if(good+bad>.05)R.push([bad/(good+bad),z.id,good,bad])}
+R.sort((a,b)=>b[0]-a[0]);console.log(R.length,'rooms');for(const r of R.slice(0,26))console.log(r[1].padEnd(12),(r[0]*100).toFixed(0)+'% wrong way','good',r[2].toFixed(2),'bad',r[3].toFixed(2),'m2')
+
+if(globalThis.HH)for(const[k,v]of Object.entries(HH).sort((a,b)=>b[1][0]-a[1][0]).slice(0,14))console.log('   ',k,v[0].toFixed(2)+' m2',v[1],'e.g.',v[2])

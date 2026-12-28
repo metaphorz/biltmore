@@ -1,0 +1,8 @@
+# detour.py NEW.f32 OUT.f32 SHOT A0 A1 B0 B1 : a new way through one room inside a finished walk. Up to frame A0 and from B1 on the camera of out/film/cam stays bit for bit as it is; between A0 and A1 it goes over into the new route, between B0 and B1 back again. Both routes need the same time (s: of the keys in film/walks.mjs)
+import sys, os
+import numpy as np
+new, out, shot = sys.argv[1:4]; A0, A1, B0, B1 = map(int, sys.argv[4:8]); a = np.fromfile(f'out/film/cam/{shot}.f32', np.float32).reshape(-1, 20).astype(np.float64); n = np.fromfile(new, np.float32).reshape(-1, 20).astype(np.float64); N = min(len(a), len(n)); f = np.arange(len(a)); sm = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+k = np.minimum(sm((f - A0) / (A1 - A0)), 1 - sm((f - B0) / (B1 - B0)))[:, None]; r = a.copy(); w = np.zeros((len(a), 20)); w[:N] = n[:N]; m = (k[:, 0] > 0) & (f < N)
+r[m] = a[m] + (w[m] - a[m]) * k[m]; q = r[m, 3:6]; r[m, 3:6] = q / np.linalg.norm(q, axis=1)[:, None]; r[m, 7] = np.exp(np.log(a[m, 7]) + (np.log(w[m, 7]) - np.log(a[m, 7])) * k[m, 0]); r = r.astype(np.float32); r[~m] = np.fromfile(f'out/film/cam/{shot}.f32', np.float32).reshape(-1, 20)[~m]; r.tofile(out)
+v = np.linalg.norm(np.diff(r[:, :3].astype(float), axis=0), axis=1) * 30; t = np.degrees(np.arccos(np.clip((r[1:, 3:6].astype(float) * r[:-1, 3:6]).sum(1), -1, 1))) * 30; s = slice(A0 - 60, B1 + 60); acc = np.abs(np.diff(v[s])) * 30
+print(f'{shot}: frames {A0}..{B1} changed; speed {v[s].min():.2f}..{v[s].max():.2f} m/s, turning up to {t[s].max():.1f} degrees/s, change of speed up to {acc.max():.2f} m/s2, exposure step a frame up to {np.abs(np.diff(np.log(r[s, 7]))).max():.4f}')

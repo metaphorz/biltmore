@@ -1,0 +1,10 @@
+// topview.mjs : raster the highest surface of the modelled outside per plan pixel and compare with the laser scan. node tools/topview.mjs [scene dir] -> out/top.f32 (740 x 1700 grid from px 20, py 20)
+import fs from 'fs'
+import { PX, PZ } from '../src/kit/arch.js'
+const d = (process.argv[2] || 'out') + '/scene/', man = JSON.parse(fs.readFileSync(d + 'scene.json')), rd = (n, T) => { const b = fs.readFileSync(d + n + '.bin'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) }, P = rd('pos', Float32Array), X = rd('idx', Uint32Array)
+const W = 1700, HH = 740, G = new Float32Array(W * HH).fill(-99)
+const tri = (a, b, c) => { const x0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]) - 20)), x1 = Math.min(W - 1, Math.floor(Math.max(a[0], b[0], c[0]) - 20)), y0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]) - 20)), y1 = Math.min(HH - 1, Math.floor(Math.max(a[1], b[1], c[1]) - 20)), det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(det) < 1e-9) return
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 20 - a[0], py = y + 20 - a[1], u = (px * (c[1] - a[1]) - (c[0] - a[0]) * py) / det, v = ((b[0] - a[0]) * py - px * (b[1] - a[1])) / det; if (u < -1e-6 || v < -1e-6 || u + v > 1.000001) continue; const h = a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v, i = y * W + x; if (h > G[i]) G[i] = h } }
+const go = (g, m) => { const c = new Float32Array(g.nv * 3); for (let i = 0; i < g.nv; i++) { const k = (g.v0 + i) * 3; let x = P[k], y = P[k + 1], z = P[k + 2]; if (m) [x, y, z] = [m[0] * x + m[3] * y + m[6] * z + m[9], m[1] * x + m[4] * y + m[7] * z + m[10], m[2] * x + m[5] * y + m[8] * z + m[11]]; c[i * 3] = PX(x); c[i * 3 + 1] = PZ(z); c[i * 3 + 2] = y } for (let t = 0; t < g.ni; t += 3) { const q = k => { const i = X[g.i0 + t + k] * 3; return [c[i], c[i + 1], c[i + 2]] }; tri(q(0), q(1), q(2)) } }
+for (const z of man.zones) if (z.ext && !/^(far|trees|land)$/.test(z.id)) { go(z); for (const i of z.inst) go(man.libs[i.h], i.m) }
+fs.writeFileSync('out/top.f32', Buffer.from(G.buffer)); console.log('ok')

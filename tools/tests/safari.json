@@ -1,0 +1,16 @@
+[
+{"wait": 1, "js": "for(let i=0;i<600&&document.querySelector('#enter').hidden;i++)await new Promise(r=>setTimeout(r,100));return document.querySelector('#say').textContent", "say": "start:"},
+{"shot": "w0"},
+{"js": "document.querySelector('#enter').click();await new Promise(r=>setTimeout(r,2500));return document.querySelector('#room').textContent", "say": "walked in:"},
+{"shot": "w1"},
+{"js": "await House.jump('hall');await new Promise(r=>setTimeout(r,2500));const E=House.engine;return document.querySelector('#room').textContent+' | '+Math.round(E.bytes/1e6)+' of '+Math.round(E.budget/1e6)+' MB, light mode '+E.low", "say": "jump:"},
+{"shot": "w2"},
+{"js": "await House.jump('library');await new Promise(r=>setTimeout(r,2500));const E=House.engine;return document.querySelector('#room').textContent+' | '+Math.round(E.bytes/1e6)+' of '+Math.round(E.budget/1e6)+' MB, light mode '+E.low", "say": "jump:"},
+{"shot": "w3"},
+{"js": "await House.jump('garden');await new Promise(r=>setTimeout(r,2500));const E=House.engine;return document.querySelector('#room').textContent+' | '+Math.round(E.bytes/1e6)+' of '+Math.round(E.budget/1e6)+' MB, light mode '+E.low", "say": "jump:"},
+{"shot": "w4"},
+{"js": "await House.jump('lgterr');await new Promise(r=>setTimeout(r,2500));const E=House.engine;return document.querySelector('#room').textContent+' | '+Math.round(E.bytes/1e6)+' of '+Math.round(E.budget/1e6)+' MB, light mode '+E.low", "say": "jump:"},
+{"shot": "w5"},
+{"js": "await House.jump('mrsv');await new Promise(r=>setTimeout(r,2500));const E=House.engine;return document.querySelector('#room').textContent+' | '+Math.round(E.bytes/1e6)+' of '+Math.round(E.budget/1e6)+' MB, light mode '+E.low", "say": "jump:"},
+{"shot": "w6"}
+]

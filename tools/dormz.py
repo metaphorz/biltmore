@@ -1,0 +1,11 @@
+# dormz.py : for every dormer (by position in the scan) front edge, width and height of the hood's ridge, from the scan
+import numpy as np
+R=np.fromfile('out/roof.f32',np.float32).reshape(1160,2200); P=np.load('ref/lidar/plan_pts.npz'); px,py,z=P['px'],P['py'],P['z']-682.65
+m=(px>40)&(px<1100)&(py>40)&(py<620); px,py,z=px[m],py[m],z[m]; r=R[np.clip(((py-40)*2).astype(int),0,1159),np.clip(((px-40)*2).astype(int),0,2199)]; d=z-r
+D=[l.split() for l in '''adW1 W 127 181|adW2 W 156 181|adE1 E 108.5 231|as1S S 122 252.5|as2S S 122 313.5|as2S2 S 122 376.5|ahN1 N 191 251.5|ahN2 N 191 345|as3N N 191 396|ah2W W 202 268|agw1 W 255 261|agw2 W 296 261|agw3 W 338.5 261|agw4 W 380 261|agw5 W 420.5 261|mdb_W W 259.5 236|mob_W W 291.5 236|vdb_W W 385.5 236|wtb_W W 416.5 236|co1 E 235 325|co2 E 294 325|co3 E 352.5 325|saW1 W 580.5 115|saW2 W 636 115|saW3 W 691.5 115|scE1 E 585.5 188|scE2 E 652.5 188|nhE E 717 188|crE E 556 196|shN1 N 548 240.5|shN2 N 548 282.5|sh2N1 N 548 325.5|sh2N2 N 548 371.5|shS S 487 240.5|bqS1 S 776 229.5|bqS2 S 776 334|bqN1 N 833 229.5|bqN2 N 833 333.5|mb_W W 902 110|ms2_W W 961.5 110|b1_W W 822 129|b2_W W 865.5 129|ms2_E E 959.5 173|mh_E E 925 173|b3W1 W 927 390|b3W2 W 959.5 392|b3W3 W 981 392|b3W4 W 1022.5 391|s1_E E 890.5 454|s2_E E 928.5 454|s3_E E 1022 454|bp_S1 S 948 473.5|bp_S2 S 948 505.5|cy_N1 N 1011 481.5|cy_N2 N 1011 506'''.split('|')]
+for n,f,a,b in D:
+    a,b=float(a),float(b); n2={'W':(0,-1),'E':(0,1),'S':(-1,0),'N':(1,0)}[f]; u=(px-a)*n2[0]+(py-b)*n2[1]; s=(px-a)*n2[1]-(py-b)*n2[0]  # u outward, s across (viewer's right from outside = d)
+    q=(np.abs(u)<14)&(np.abs(s)<9)&(d>.3)&(d<3.2)
+    if q.sum()<6: print(n,'few',q.sum()); continue
+    U,S,Zz=u[q]*.108,s[q]*.108,z[q]; c=np.median(S); k=np.abs(S-c)<.28; top=np.sort(Zz[k])[-max(3,int(k.sum()*.5)):]; W=np.percentile(S,[4,96]); fr=np.percentile(U,96)
+    print(f"{n:6s} {f} n {q.sum():3d}  centre {('px' if f in 'WE' else 'py')} {((a+ (np.mean(W)/.108)*n2[1]) if f in 'WE' else (b-(np.mean(W)/.108)*n2[0])):6.1f}  width {W[1]-W[0]:.2f}  front at {(b+fr/.108*n2[1]) if f in 'WE' else (a+fr/.108*n2[0]):6.1f}  hood ridge y {np.median(top):.2f} (max {top[-1]:.2f})  roof there {np.median(r[q]):.2f}")
