@@ -152,12 +152,12 @@ A new way through one room of a walk that is already filmed: change the keys in 
 - Numbers (250 rooms, 35 bedrooms, 43 bathrooms, 65 fireplaces, six years, Banquet Hall 42 x 72 x 70 ft, 40 ft table, 64 chairs, 70,000 gallon pool): https://www.biltmore.com/wp-content/uploads/2019/07/FactSheet_BiltmoreBytheNumbers.pdf
 - Begun 1889, opened Christmas Eve 1895: https://biltmore.com/blog/10-fast-facts-about-biltmore ; open to the public since 15 March 1930: https://www.dncr.nc.gov/blog/2024/01/22/biltmore-house-p-68
 - Hidden doors: https://biltmore.com/blog/behind-biltmores-hidden-doors ; Library: https://www.smliv.com/stories/ex-libris-biltmoris/
-- Winter Garden and Guastavino vaults: https://biltmore.com/blog/guastavinos-architectural-influence-in-asheville ; tapestries: https://biltmore.com/blog/tag/tapestries
+- Winter Garden and Guastavino vaults: https://biltmore.com/blog/guastavinos-architectural-influence-in-asheville (no longer online) ; tapestries: https://biltmore.com/blog/tag/tapestries
 - Staircase chandelier: https://www.biltmore.com/blog/winter-housekeeping-in-high-altitudes/ ; steps and bulbs: https://hikearizona.com/photo.php?ZIP=894847
 - Napoleon's chess set: https://biltmore.com/blog/the-emperors-chess-set ; Music Room in the war: https://www.biltmore.com/blog/national-gallery-of-art-calls-on-biltmore/
 - Louis XV Room: https://www.biltmore.com/our-story/estate-timeli/ ; Oak Sitting Room: yahoo.com/now/biltmores-newly-restored-oak-room-033600841.html
-- Architect's model, Observatory: https://www.biltmore.com/blog/darrens-favorite-thing , https://www.deseret.com/2005/8/14/19906321/biltmore-offers-a-look-behind-scenes/
-- Halloween Room: https://biltmore.com/blog/shedding-new-light-on-the-halloween-room ; basement: https://sah-archipedia.org/buildings/NC-01-021-0016 , https://www.ncpedia.org/biltmore-house , https://biltmore.com/blog/fine-linens-for-fine-living
+- Architect's model, Observatory: https://www.biltmore.com/blog/darrens-favorite-thing (no longer online) , https://www.deseret.com/2005/8/14/19906321/biltmore-offers-a-look-behind-scenes/
+- Halloween Room: https://biltmore.com/blog/shedding-new-light-on-the-halloween-room ; basement: https://sah-archipedia.org/buildings/NC-01-021-0016 , https://www.ncpedia.org/biltmore-house , https://biltmore.com/blog/fine-linens-for-fine-living (no longer online)
 - Forest and loggia: National Historic Landmark record (`ref/nhl/BN1835.txt`)
 - Halloween Room, checked again on December 28: Biltmore's own article confirms drawings for the cabaret La Chauve-Souris as the source, painted in December 1925 for a New Year's party (the film does not mention it).
 - Left out because unconfirmed or wrong: the maker of the bowling equipment, an organ in the Vanderbilts' time, a mechanized spit.

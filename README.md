@@ -12,6 +12,8 @@ https://github.com/user-attachments/assets/940acf2c-027e-4969-a5c0-35258c7ea020
 
 A narrated walk of eleven and a half minutes through the model. The player starts without sound, so switch it on to hear the narration. The film was made in 3840 x 2160 by a renderer that is part of this repository; the copy above is a small one (1280 x 720).
 
+GitHub's link to the film works for five minutes after this page has loaded. If the film will not start, or stops, reload the page and go on from where you were.
+
 ## In numbers
 
 | | |
