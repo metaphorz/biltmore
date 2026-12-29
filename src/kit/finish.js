@@ -151,10 +151,11 @@ export function finishOpenings (H, styleOf) {
       // revFrom: the outside reveal starts that many metres behind the wall face (windows at the back of a carved recess)
       const k = out < 0 ? 0 : out, g0 = op.side[k].f.owner.g, g1 = op.side[1 - k].f.owner.g, len = i => V.len(V.sub(op.P(0, i, 0), op.P(1, i, 0))), dpt = i => { const p = op.P(0, i, 0), q = op.P(1, i, 0); return Math.max(.02, Math.abs((q[0] - p[0]) * op.nv[0] + (q[2] - p[2]) * op.nv[1])) } /* walls of uneven thickness (round rooms): the reveals must still end in the plane of the glass */, sf0 = op.setFrac ?? .3, l0 = dpt(0), rf = os.revFrom, even = op.T.every((_, i) => Math.abs(dpt(i) - l0) < .004), sf = even ? sf0 : k === 0 ? i => Math.min(.98, sf0 * l0 / dpt(i)) : i => Math.max(.02, 1 - (1 - sf0) * l0 / dpt(i))
       if (op.dormer) dormerReveal(H, op, st, k, sf, M[os.outMat || 'limeXP']); else {
-        A.reveal(g0, op, M[os.outMat || (op.inner ? 'oak' : 'limeXP')], k === 0 ? { from: rf ? i => rf / len(i) : 0, to: sf } : { from: sf, to: rf ? i => 1 - rf / len(i) : 1 })
-        const [m, t] = mt(st.reveal || st.rev || (st.case ? st.case.mat : 'plaster')); A.reveal(g1, op, m, { ...(k === 0 ? { from: sf, to: 1 } : { from: 0, to: sf }), tint: t, smat: st.sill ? M[st.sill] : m, stint: st.sill ? 0xffffff : t }) }
-      if (st.case && st.case.win !== false) caseOn(H, op, 1 - k, st)
-      if (inn < 0 && sb && sb.case) caseOn(H, op, k, sb)
+        const rv = s => mt(s.reveal || s.rev || (s.case ? s.case.mat : 'plaster')), two = inn < 0 && sb
+        if (two && !os.outMat) { const [m, t] = rv(sa); A.reveal(g0, op, m, { from: 0, to: sf, tint: t, smat: sa.sill ? M[sa.sill] : m, stint: sa.sill ? 0xffffff : t }) } else A.reveal(g0, op, M[os.outMat || (op.inner ? 'oak' : 'limeXP')], k === 0 ? { from: rf ? i => rf / len(i) : 0, to: sf } : { from: sf, to: rf ? i => 1 - rf / len(i) : 1 })
+        const st = two ? sb : S[inn] || sa, [m, t] = rv(st); A.reveal(g1, op, m, { ...(k === 0 ? { from: sf, to: 1 } : { from: 0, to: sf }), tint: t, smat: st.sill ? M[st.sill] : m, stint: st.sill ? 0xffffff : t }) }
+      // a window between two rooms has the frame of each room on that room's side
+      if (inn < 0) { for (const i of [0, 1]) if (S[i] && S[i].case && S[i].case.win !== false) caseOn(H, op, i, S[i]) } else if (st.case && st.case.win !== false) caseOn(H, op, 1 - k, st)
       continue
     }
     if (out >= 0) { const st = S[inn], g = op.side[inn].f.owner.g; const k = 1 - out; const rf = os.revFrom, rl = i => V.len(V.sub(op.P(0, i, 0), op.P(1, i, 0))); A.reveal(g, op, M[os.jamb || 'limeXP'], { smat: M[os.sill || 'pave'], ...(rf ? out === 0 ? { from: i => rf / rl(i) } : { to: i => 1 - rf / rl(i) } : {}) }); if (st.case) caseOn(H, op, k, st); if (op.kind === 'door') leafIn(H, op, st, os, inn); walkSill(H, op, op.side[inn].f.owner.z); continue }

@@ -17,3 +17,13 @@ summary{cursor:pointer;padding:.5rem 0;color:var(--copper)}
 details ol{padding-left:2.4rem}
 .lead{font-size:1.12rem}
 footer{margin-top:2.4rem;padding-top:.9rem;border-top:1px solid var(--line);color:var(--dim);font-size:.94rem}
+.film{max-width:64rem}
+.film>:not(main),.film main>:not(video){max-width:42rem}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin:1.1rem 0;background:#000;border-radius:6px}
+video:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.rooms{list-style:none;padding:0;columns:15rem;column-gap:1.6rem}
+.rooms li{margin:0;break-inside:avoid}
+.rooms a{display:flex;gap:.7rem;padding:.42rem 0;color:var(--stone);text-decoration:none}
+.rooms a:hover span,.rooms a[aria-current] span{text-decoration:underline}
+.rooms a[aria-current]{color:var(--copper);font-weight:600}
+.rooms time{min-width:3.1rem;color:var(--dim);font-variant-numeric:tabular-nums}

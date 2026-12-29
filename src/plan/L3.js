@@ -1,6 +1,7 @@
 // L3.js : third floor (12.1 main; 13.5 south wing; 13.25 west block, seven steps up; 9.5 bachelors' wing) and fourth floor
 import { R4, ovalP, win, dr, arch } from './L1.js'
-import { roofAt } from '../kit/ext.js'
+import { underRoof } from '../kit/attic.js'
+export const STAIRC = underRoof(17.1, .3)
 export const F3 = 12.1, F3S = 13.5, F3W = 13.25, F3B = 9.5, F4 = 16.6, F4S = 17.7, F4W = 17.75, FT = 20.2
 export default function L3 (H) {
   const r = (id, name, p, h, o = {}) => H.room({ id, name, level: 3, poly: typeof p[0] === 'number' ? R4(...p) : p, y: F3, h, ...o }), op = (id, o) => H.open(id, o)
@@ -12,9 +13,9 @@ export default function L3 (H) {
   r('walnut', 'Walnut Room', [112, 248, 163.6, 313.5], 3.6, S); r('wal_cl', 'Closet', [148.8, 316, 163.6, 323.2], 2.8, S); r('gai_cl', 'Closet', [129, 316, 146.2, 323.2], 2.8, S)
   r('gains', 'Gainsborough Room', [[112, 316], [126.4, 316], [126.4, 325.8], [163.9, 325.8], [163.9, 379], [112, 379]], 3.6, S)
   r('balcony3', 'Balcony Room', [112, 381.4, 179.8, 441], 3.6, S); r('bal_alc', 'Balcony alcove', [136, 443, 174, 448.6], 3, S); r('bal_bath1', 'Bathroom', [182.3, 381.4, 202.2, 412.4], 3.2, S); r('bal_bath2', 'Balcony Room bath', [182.3, 416.6, 202.4, 444], 3.2, S)
-  r('swhall3', 'South wing hall', [[166.5, 245], [189, 245], [189, 312.4], [191.8, 312.4], [191.8, 364.4], [205, 364.4], [205, 379.1], [166.5, 379.1]], 3.7, S)
+  r('swhall3', 'South wing hall', [[166.5, 245], [189, 245], [189, 312.4], [191.8, 312.4], [191.8, 364.4], [205, 364.4], [205, 378.8], [166.5, 378.8]], 3.7, S)
   r('sw3_linen1', 'Linen room', [191.6, 244.7, 206.4, 277.8], 3.2, S); r('sw3_linen2', 'Linen room', [191.8, 280.2, 206.4, 312], 3.2, S)
-  r('stairC', 'Steps to the south wing', [[194.3, 314.4, '', [12.9]], [208.2, 314.4, '', [12.5]], [208.2, 328, '', [11.7]], [208.2, 346, '', [12.05]], [208.2, 351.5, '', [12.5]], [208.2, 357, '', [12.95]], [208.2, 362, '', [12.95]], [194.3, 362, '', [12.95]], [194.3, 357, '', [12.5]], [194.3, 351.5, '', [12.05]], [194.3, 346, '', [11.7]], [194.3, 328, '', [12.9]]], 5.0, { walk: false, top: (x, z) => Math.min(17.1, roofAt(x, z) - .3) })
+  r('stairC', 'Steps to the south wing', [[194.3, 314.4, '', [12.9]], [208.2, 314.4, '', [12.5]], [208.2, 328, '', [11.7]], [208.2, 346, '', [12.05]], [208.2, 351.5, '', [12.5]], [208.2, 357, '', [12.95]], [208.2, 362, '', [12.95]], [194.3, 362, '', [12.95]], [194.3, 357, '', [12.5]], [194.3, 351.5, '', [12.05]], [194.3, 346, '', [11.7]], [194.3, 328, '', [12.9]]], 5.0, { walk: false, top: STAIRC.y })
   // ---- gallery block
   const niche = (x, py) => [[x - 7.8125, py], [x - 7.8125, 243.9], [x + 7.8125, 243.9], [x + 7.8125, py]] // 1.70 m wide, half a metre deep
   r('hall3', 'Third floor corridor', [212, 331.8, 370.8, 349.1], 3.4)

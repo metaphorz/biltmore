@@ -1,6 +1,6 @@
 # Biltmore House, an unofficial model you can walk through
 
-Biltmore House in Asheville, North Carolina, built entirely by code and walkable in a browser: 323 rooms from the wine cellar to the roof, furnished, with the service stairs, the hidden doors, the balconies and the terraces, by day and by night.
+Biltmore House in Asheville, North Carolina, built entirely by code and walkable in a browser: 324 rooms from the wine cellar to the roof, furnished, with the service stairs, the hidden doors, the balconies and the terraces, by day and by night.
 
 **[Walk through the house](https://michaellomuscio.github.io/biltmore-house-model/)** on a computer, a tablet or a phone.
 
@@ -12,18 +12,18 @@ https://github.com/user-attachments/assets/940acf2c-027e-4969-a5c0-35258c7ea020
 
 A narrated walk of eleven and a half minutes through the model. The player starts without sound, so switch it on to hear the narration. The film was made in 3840 x 2160 by a renderer that is part of this repository; the copy above is a small one (1280 x 720).
 
-GitHub's link to the film works for five minutes after this page has loaded. If the film will not start, or stops, reload the page and go on from where you were.
+**[Watch it on its own page](https://michaellomuscio.github.io/biltmore-house-model/film.html)** for a sharper picture, subtitles and a list of the rooms. GitHub's link behind the player above works only for five minutes after this page has loaded.
 
 ## In numbers
 
 | | |
 |---|---|
-| Triangles in the whole house | **32,495,205** |
+| Triangles in the whole house | **32,565,124** |
 | Tokens to build it | **17.5 million written, 1.9 billion read** |
-| Rooms | 323 |
+| Rooms | 324 |
 | Time | three days, December 25 to 28, 2026 |
 
-**Triangles.** Walls, ceilings, roofs and grounds have 3,433,544. Furniture, lamps, plants and ornaments standing in 16,447 places have 28,482,407, and the 370 door leaves 579,254. A chair that stands in twelve places is stored only once, so the files hold 17,959,437 triangles. `node tools/count.mjs out/all/dist` counts them.
+**Triangles.** Walls, ceilings, roofs and grounds have 3,441,292. Furniture, lamps, plants and ornaments standing in 16,462 places have 28,542,794, and the 371 door leaves 581,038. A chair that stands in twelve places is stored only once, so the files hold 18,063,478 triangles. `node tools/count.mjs out/all/dist` counts them.
 
 **Tokens.** This is everything Claude wrote and read from the first message until this page went online on December 28, 2026, with the film included: 17,471,352 tokens of output and 1,916,098,129 of input in 7,249 calls. 96 percent of the input was the running conversation, read again from the cache.
 
@@ -33,7 +33,7 @@ Claude (Opus 5.6) wrote all of it in Claude Code, at the direction of Michael Lo
 
 1. **Plan and heights.** Published floor plans were traced into wall lines and laid over a public laser scan by the U.S. Geological Survey. The scan gave the heights of the roofs, the terraces and the ground.
 2. **Rooms.** Every room is a short program: outline, heights, openings, moldings, furniture. The sizes come from the plans and from free photographs on Wikimedia Commons. From things of known size in a photograph, such as tiles or doors, a script works out where the camera stood, and then furniture and ornaments can be placed along its lines of sight.
-3. **Pieces.** Chairs, chandeliers, carved stone, stoves and trees are functions that turn measurements into triangles. There are 3,529 different pieces.
+3. **Pieces.** Chairs, chandeliers, carved stone, stoves and trees are functions that turn measurements into triangles. There are 3,542 different pieces.
 4. **Surfaces and pictures.** Wood, stone, damask, carpets and tiles are drawn by code. The paintings, prints and tapestries are pictures of works in the public domain, most of them from the open collections of the Cleveland Museum of Art and the Art Institute of Chicago. Where the house shows a modern work under copyright, an old print hangs in its place.
 5. **Light.** A ray tracer written in Swift and Metal computes daylight and lamplight at about five million points, with 384 rays from each. That takes about eight minutes on a MacBook Air.
 6. **Page.** The viewer is written directly in WebGL2, without a 3D library. The whole house is 146 MB. The page opens after about 50 MB and loads the other rooms as you walk.
@@ -63,10 +63,12 @@ After a change, `zsh tools/film/refresh.sh "" 384` lights only the rooms that ne
 ```sh
 DIST=out/all/dist OUT=out/all node tools/play.mjs tools/tests/page.mjs out/test phone    # also: land, tablet, or nothing for a computer
 DIST=out/all/dist OUT=out/all node tools/play.mjs tools/tests/lost.mjs out/test
-node tools/site.mjs all d6 && zsh tools/safari.sh out/test 390 844 phone                 # Safari's engine, with its memory
+DIST=out/all/dist OUT=out/all node tools/play.mjs tools/tests/closet.mjs out/test        # on foot through a narrow door and back
+DIST=out/all/site node tools/play.mjs tools/tests/film.mjs out/test                      # the film's page, after tools/film/web.sh and tools/site.mjs
+node tools/site.mjs all d8 && zsh tools/safari.sh out/test 390 844 phone                 # Safari's engine, with its memory
 ```
 
-The first two need Google Chrome.
+The first four need Google Chrome.
 
 ### Put a copy on the web
 

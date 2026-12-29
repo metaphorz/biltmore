@@ -85,6 +85,9 @@ Written while looking at reference photographs, all of them free pictures from W
 - Terracotta-red walls, sloped where the roof cuts in, white cornice; low oak bookcases between dormer windows with dark blue/green curtains;
   black grand piano, orchestrelle, billiard-sized table, tapestry armchairs, blue lamps; gold-framed ship painting; herringbone floor.
 - Up from the stair: 7 curved steps through a round arch in the red wall to a small lobby with cream pilasters (2, 3).
+## Model Room and its closet (fourth floor; no free photograph)
+- The architect's model of the house stands here; red walls and prints (guess).
+- The old plan shows a corner between the Model Room, the straight walls and the round wall of the Grand Staircase: two thin walls with a narrow doorway each, no stair, no name. The model has a closet there, 4 m² (`CLOSET` in `src/plan/L4.js`), behind a door .70 m wide. Door, shelves, trunk, clothes and brooms are guesses.
 ## Halloween Room (89-91), Bowling (85, 129-135), Gym (70), change rooms (93, 104), Servants' dining (99), Smoking (100, 143), Gun (88)
 - Halloween: brick walls painted in yellow, blue-violet, green, black with fairground figures, cats, bats, trees, windows; grey floor; dark open ceiling with pipes; steel columns.
 - Bowling: two lanes, honey maple, ball return on a rail down the middle, black pins at the end under a segmental arch; cream walls, small arched niches; 4 glass bowl lights; black dado; white radiator.

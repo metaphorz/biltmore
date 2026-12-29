@@ -35,7 +35,8 @@ The sequence of the door leaves must stay the same (the film opens doors by numb
 6. `node tools/film/cut.mjs out/film/final out/film/biltmore_4k.mp4` joins parts, dissolves, captions, credits, sound, subtitles and chapters (`w=1920 rate=14M` for the small one).
    With `force=1` missing takes become black, so that the cut can be tried while the film is still being made (`from=0 to=4` for a few seconds).
 7. `zsh tools/film/finish.sh` does everything that follows the filming: checks all parts, cuts the 4K film (8 minutes), makes the 1080p copy, four small parts for a phone (`phone.sh`, each under 30 MiB, cut in pauses between spoken lines found by `parts.py`) and measures the sound. Results in `out/film/finished`.
-8. `zsh tools/film/guard.sh [GB=2.5] [MB=7000]` stands by while the machine films: too little disk pauses the work, too much memory ends it after the piece.
+8. `zsh tools/film/web.sh` makes the copies for the film's own page out of the finished 4K film: 1080p in HEVC, 720p in H.264 for browsers without it, both below the 100 MiB that GitHub allows for one file. `tools/site.mjs` puts them on the public page as `film.html`, with the subtitles and a list of the rooms from the chapters. Without these copies the page is built without the film. The film files are not part of the repository. `DIST=out/all/site node tools/play.mjs tools/tests/film.mjs out/play/film [phone]` uses the page like a visitor.
+9. `zsh tools/film/guard.sh [GB=2.5] [MB=7000]` stands by while the machine films: too little disk pauses the work, too much memory ends it after the piece.
 
 ## Light in the film
 Camera records carry daylight, lamplight and night. Day takes: sun azimuth 118°, elevation 38°. The last take is evening (`DUSK` in `walks.mjs`; the renderer's evening mode is on when night lies between .1 and .5: lit windows, glowing sky in the west). The sky with clouds is made once per setting and kept as `out/film/sky_*.raw`.

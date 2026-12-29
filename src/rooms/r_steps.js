@@ -2,11 +2,11 @@
 import * as K from '../kit/all.js'
 import * as T from '../kit/stairs.js'
 import { stage } from '../kit/set.js'
-import { roofAt, curb } from '../kit/ext.js'
+import { curb } from '../kit/ext.js'
 import { heightCeil } from '../kit/vaults.js'
 import * as S from '../kit/sculpt.js'
 import { fanSteps } from './r3_main.js'
-import { F3B } from '../plan/L3.js'
+import { F3B, STAIRC } from '../plan/L3.js'
 const { X, Z, V, M4, at, M, SL, NS } = K, W0 = 0xffffff, P = (a, b) => [X(a), Z(b)], rect = (a, b, c, d) => [P(a, b), P(c, b), P(c, d), P(a, d)]
 const RED = ['plasterT', 0x9c6a56], CARP = ['carpet', 0xa09684], SOF = ['plasterT', 0xd8ccb4], CEIL = ['ceil', 0xf6eedc], TAN = ['plasterT', 0xb09a78]
 const SR = { like: 'corridor', lm: 5, wall: RED, base: { h: .26, d: .04, mat: 'oakDk' }, rail: { y: .96, prof: K.PR.rail(.09, .05), mat: 'oakDk' }, corn: null, floor: 'oakF', ceil: { mat: CEIL }, case: { w: .14, mat: 'oakDk' }, reveal: 'oakDk', jamb: RED }
@@ -58,7 +58,7 @@ function stairB (H, r) {
 function stairC (H, r) {
   const g = r.g, z = r.z, s = H.styleOf(r), hall = H.rooms.get('swhall'), zz = H.want('swhall') ? hall.z : z, y0 = 8.7, y1 = 12.1, y2 = 13.5, WD = 'oakRd', WT = 0xf4e4d4, PN = K.PN
   { const f = r.face, e = f.sOf(X(208.2), Z(346)), d = f.sOf(X(208.2), Z(361.9)), lo = Math.min(e, d), hi = Math.max(e, d); f.addHole({ s0: lo, s1: hi, br: [lo, hi], bot: () => 11.0, top: u => 11.80 + (u - e) / (d - e) * 1.24, cutAll: true }) } /* below the second flight the wall belongs to the hall */
-  K.buildWall(g, r.face, [{ y0: 11.6, y1: r.y1, mat: M[RED[0]], tint: RED[1] }], { dens: 5 }); heightCeil(r, r.pts.map(p => [p[0], p[1]]), (x, zc) => Math.min(17.1, roofAt(x, zc) - .3), CEIL, { step: .5, dens: 4 })
+  K.buildWall(g, r.face, [{ y0: 11.6, y1: r.y1, mat: M[RED[0]], tint: RED[1] }], { dens: 5 }); heightCeil(r, r.pts.map(p => [p[0], p[1]]), STAIRC.y, CEIL, { step: .5, dens: 4, webs: STAIRC })
   const n1 = 20, l1 = T.straight([201.6, 283.2], [201.6, 328], 12.6)(n1), st = { tread: 'oakB', riser: WD, soffit: WD, thick: .28, nose: .035, carpet: CARP, cw: .43, string: ['skirt', 'wood'], smat: WD, st: .34, curb: .07 }
   const f1 = T.flight(H, z, l1, n1, y0, y1, { ...st, soffit: false }); T.slab(H, z, rect(193.9, 328, 208.2, 346), y1, { h: f1.low, mat: 'oakF', under: WD }); g.mat = CARP[0] in M ? M[CARP[0]] : M.carpet; g.tint = CARP[1]; g.quadS(...[[196.9, 345.9], [206.3, 345.9], [206.3, 328.1], [196.9, 328.1]].map(p => [X(p[0]), y1 + .009, Z(p[1])]), .5); g.tint = W0
   const n2 = 7, l2 = T.straight([201.25, 346], [201.25, 361.6], 13.8)(n2), f2 = T.flight(H, z, l2, n2, y1, y2, { ...st, soffit: false, toe: f1.low, string: ['skirt', 'skirt'], ext: [.04, .05] })

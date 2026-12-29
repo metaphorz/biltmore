@@ -57,7 +57,7 @@ Second Floor Living Hall: the family portrait there is a modern work; a painted 
 - Damask Room: which prints hang there, the contents of the right-hand night table, the palm and the fern. Claude Room: the south wall east of the window, the fern; the doors' far sides. Tyrolean Chimney Room: desk and cane chair at the window, small things on the commode. Christmas decorations in the photographs are left out everywhere.
 The page says so in the room's text (`GUESS` in `src/view/about.js`).
 - Whole sub-basement (-8.5 and -9.34), direction of the steps at the Music tower and below the north-west service stair.
-- Fourth floor: roof lobby and the way from the roof into the gallery, exact shape and stair of the Observatory gallery, its small south windows, the servants' hall furniture, the organ loft.
+- Fourth floor: roof lobby and the way from the roof into the gallery, exact shape and stair of the Observatory gallery, its small south windows, the servants' hall furniture, the closet beside the Model Room and what is in it, the organ loft.
 - Third floor of the bachelors' wing (level 9.5 from the window sills) and all twelve bachelors' chambers.
 - Guest rooms never shown: Sheraton, Chippendale, Old English, Louis XVI, Walnut, Gainsborough, Hoppner, Balcony and tower rooms.
 - Doors: from Mr Vanderbilt's bath to the terrace porch, the low door to the organ gallery, which lights of the Library's south windows open, the cupboard under the basement stair.

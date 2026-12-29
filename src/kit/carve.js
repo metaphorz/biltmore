@@ -1,6 +1,6 @@
 // carve.js : removes the parts of surfaces that lie inside other volumes (roofs inside rooms, outside walls between two blocks, ground under the cellars)
 import { X, Z, inPoly } from './arch.js'
-import { M4 } from './geo.js'
+import { Geo, M4 } from './geo.js'
 import { facets, convex, cellsOf, ceilAt } from './attic.js'
 import { OWN } from '../plan/attic.js'
 const mix = (a, b, t) => { const o = new Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] + (b[i] - a[i]) * t; return o }
@@ -30,7 +30,7 @@ export function carve (H, skip = {}, log = () => {}) {
   for (const r of H.rooms.values()) { if (r.shell) continue; const s = skip[r.id]; if (s === true) continue; const lo = [0, 0, r.y + .012], P0 = r.pts.map(p => [p[0], p[1]]), cells = r.cells || convex(P0).flatMap(P => cellsOf(P, r.y, r.y1, [], 0, null, OWN[r.id]))
     for (const c of cells) for (const P of convex(c.P)) { const own = P.map((p, i) => on(P0, p, P[(i + 1) % P.length])); rooms.push(solid(P, lo, [c.h[0], c.h[1], c.h[2] - .012], own.map(o => o ? -.012 : .012), r.id, [...own.map(o => o ? [.015, 0] : [0, 0]), [.015, .042], [.015, 0]])) }
     if (r.y < -1) for (const P of convex(P0)) cellar.push(solid(P, [0, 0, r.y - .4], [0, 0, r.y1 + .12], .28, r.id)) }
-  const FC = facets()
+  H.roomSolids = rooms.slice(); const FC = facets()
   // doorways between two rooms: outside walls and the ground run through the thickness of the wall between them
   for (const op of H.ops.values()) { const [p, q] = op.side; if (!p || !q || op.dead || op.rake || p.f.owner.shell || q.f.owner.shell || p.f.owner === q.f.owner) continue; const m = op.side.map(s => [s.pts[0], s.pts[s.pts.length - 1]].map(v => [v.x, v.z])), P = [m[0][0], m[0][1], m[1][1], m[1][0]], F = P.reduce((t, a, i) => { const b = P[(i + 1) % 4]; return t + a[0] * b[1] - b[0] * a[1] }, 0); if (Math.abs(F) < .02) continue; if (F < 0) P.reverse() /* the edges along the rooms stay 0 and 2 */
     const n = op.T.length - 1, top = (op.qtop ?? op.y1) - .012, tp = op.T.map(t => Math.min(top, op.topT(t) - .012)) /* a round head under a roof: strips that follow it, or its corners cut holes into the slates */
@@ -47,9 +47,20 @@ export function carve (H, skip = {}, log = () => {}) {
   log('carved', res.join(', ')); return res
 }
 
-// library pieces of the outside that end up inside a room (the end of a cornice that runs into the main roof …): nobody can see them, but they would shade the room's walls
+// library pieces of the outside that end up inside a room (the end of a cornice that runs into the main roof …): nobody can see them, but they would shade the room's walls.
+// A piece that only reaches in with one end (the parapet of the entrance tower runs on under the slates) gives way to a copy that is cut off at the room's surfaces
 export function hidden (H, log) {
   const R = [...H.rooms.values()].filter(r => !r.shell && !/loggia|porch|lgend|vestib|bvest/.test(r.id)); let n = 0
   for (const z of H.zones.values()) { if (!z.ext || z.roof || z.veg) continue; z.inst = z.inst.filter(i => { const b = H.lib.list[i.h].b, p = M4.p(i.m, ...b[0].map((v, k) => (v + b[1][k]) / 2)); for (const r of R) { if (p[1] < r.y + .1 || p[1] > r.y1 - .1 || !inPoly(r.pts, p[0], p[2])) continue; const h = r.cells ? ceilAt(r, p[0], p[2]) : r.y1; if (h == null || p[1] > h - .1) continue; n++; return false } return true }) }
   if (n) log('dropped', n, 'outside pieces hidden in rooms')
+  const ids = new Set(R.map(r => r.id)), sol = (H.roomSolids || []).filter(s => ids.has(s.tag)), done = []
+  for (const z of H.zones.values()) { if (!z.ext || z.roof || z.veg) continue
+    for (const i of z.inst) { const L = H.lib.list[i.h], [a, b] = L.b, c = [0, 1, 2, 3, 4, 5, 6, 7].map(k => M4.p(i.m, k & 1 ? b[0] : a[0], k & 2 ? b[1] : a[1], k & 4 ? b[2] : a[2])), lo = [0, 1, 2].map(k => Math.min(...c.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...c.map(p => p[k])))
+      const S = sol.filter(s => s.b[0] < hi[0] && s.b[3] > lo[0] && s.b[1] < hi[1] && s.b[4] > lo[1] && s.b[2] < hi[2] && s.b[5] > lo[2]); if (!S.length) continue
+      const g = L.g, P = new Float32Array(g.P.length); let deep = 0; for (let v = 0; v < g.nv; v++) { const p = M4.p(i.m, g.P[v * 3], g.P[v * 3 + 1], g.P[v * 3 + 2]); P.set(p, v * 3); for (const s of S) { let d = 1; for (const h of s.hs) { d = Math.min(d, (h[0] * p[0] + h[1] * p[1] + h[2] * p[2] + h[3]) / Math.hypot(h[0], h[1], h[2])); if (d <= deep) break } if (d > deep) deep = d } }
+      if (deep < .03) continue
+      const q = new Geo(8); Object.assign(q, { nv: g.nv, ni: g.ni, cap: g.cap, icap: g.icap, P, N: g.N.slice(), T: g.T.slice(), M: g.M.slice(), C: g.C.slice(), LC: g.LC.slice(), LU: g.LU.slice(), X: g.X.slice(), charts: g.charts }); const [out, cut] = carveGeo(q, S); if (!out && !cut) continue
+      const V = M4.inv(i.m), k = new Geo(Math.max(8, q.ni)), at = new Map(); k.charts = g.charts; k.ni = q.ni; k.X = new Uint32Array(q.ni); for (let t = 0; t < q.ni; t++) { const v = q.X[t]; let w = at.get(v); if (w === undefined) { w = k.nv++; at.set(v, w); k.P.set(M4.p(V, q.P[v * 3], q.P[v * 3 + 1], q.P[v * 3 + 2]), w * 3); k.N.set(q.N.subarray(v * 3, v * 3 + 3), w * 3); k.T.set(q.T.subarray(v * 2, v * 2 + 2), w * 2); k.LU.set(q.LU.subarray(v * 2, v * 2 + 2), w * 2); k.M[w] = q.M[v]; k.C[w] = q.C[v]; k.LC[w] = q.LC[v] } k.X[t] = w }
+      done.push(`${L.key.split('|').slice(0, 2).join('|')} in ${[...new Set(S.map(s => s.tag))].join('+')} ${deep.toFixed(2)} m`); i.h = H.lib.list.length; H.lib.list.push({ ...L, key: `${L.key}|cut${done.length}`, g: k, b: k.bbox() }) } }
+  if (done.length) log('cut off where they reach into a room:', done.join(', '))
 }

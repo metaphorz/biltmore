@@ -29,7 +29,8 @@ export const M4 = {
     const nx = C[0] * x + C[3] * y + C[6] * z, ny = C[1] * x + C[4] * y + C[7] * z, nz = C[2] * x + C[5] * y + C[8] * z
     const l = Math.hypot(nx, ny, nz) || 1; return [nx / l, ny / l, nz / l]
   },
-  det: m => m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4])
+  det: m => m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]),
+  inv: m => { const [a, b, c, d, e, f, g, h, i, x, y, z] = m, k = 1 / M4.det(m), r = [(e * i - f * h) * k, (h * c - i * b) * k, (b * f - c * e) * k, (f * g - d * i) * k, (i * a - g * c) * k, (c * d - a * f) * k, (d * h - e * g) * k, (g * b - h * a) * k, (a * e - b * d) * k]; return [...r, -(r[0] * x + r[3] * y + r[6] * z), -(r[1] * x + r[4] * y + r[7] * z), -(r[2] * x + r[5] * y + r[8] * z)] }
 }
 // place: position, y-rotation (radians), optional uniform or [x,y,z] scale
 export const at = (x, y, z, ry = 0, s = 1) => { let m = M4.mul(M4.t(x, y, z), M4.ry(ry)); if (s !== 1) m = M4.mul(m, Array.isArray(s) ? M4.s(...s) : M4.s(s)); return m }

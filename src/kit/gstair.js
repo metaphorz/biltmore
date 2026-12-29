@@ -5,9 +5,11 @@ import { M } from './mats.js'
 import * as A from './arch.js'
 import * as T from './stairs.js'
 import { PR, trimIn } from './finish.js'
-import { INNER, RC, RI } from '../plan/sttower.js'
+import { INNER, RC, RI, DOME, LW } from '../plan/sttower.js'
 const { X, Z } = A, F = !!process.env.FILM, nn = (a, b) => F ? a : b, P = (a, b) => [X(a), Z(b)], RM = INNER.map(p => P(...p))
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), dirTo = (a, b) => { const l = len(a, b) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }
+// middle of the round wall of the top landing on the side of the closet
+const ringLine = () => Array.from({ length: 21 }, (_, i) => { const t = (LW.a0 + (LW.a1 - LW.a0) * i / 20) * Math.PI / 180, k = (LW.ri + LW.ro) / 2; return [X(DOME.x) + k * Math.cos(t), Z(DOME.y) + k * Math.sin(t)] })
 export const WC = P(422.5, 374), RW = 2.10 // middle of the well and its radius on the line of the string
 const XT = X(433) // edge of the top landing where it meets the west wall
 const XS = WC[0] - RW, ZE = WC[1] + RW, ZA = Z(354.2), ZW = Z(353.6), XN = X(443), R1 = 7 / 44, LAND = 16 * R1, CAP = .12, DEEP = .52, LH = .44
@@ -97,7 +99,9 @@ export function flights (H, r) {
   const inner = shift(W, -.1); UP.forEach(([y0, y1, n, ln], i) => { const rs = (y1 - y0) / (n + 1), top = i === 2, [s0, s1, sE] = course.seg[i], sN = top ? course.L : course.seg[i + 1][0]
     T.flight(H, z, ln, n, y0, y1, { ...st, soffit: false }); ramp(g, i, i ? .42 : LH, .42)
     const rim = inner.filter((_, k) => W[k][2] > s1 + .02 && W[k][2] < sN - .02).filter((_, k) => k % 2 === 0), e = ln(n)
-    T.slab(H, z, [P(464.2, 331.5), P(464.2, 414), [e[1][0], Z(414)], [e[0][0] + (e[1][0] - e[0][0]) * .05, e[0][1] + (e[1][1] - e[0][1]) * .05], ...rim, ...(top ? [[XT + .1, Z(331.5)]] : [(c => [c[0] - .1, c[1] + .004])(onC(sN)), [X(382), UP[i + 1][3](0)[1][1] + .03], P(382, 331.5)])], y1, { h: .42, mat: 'flag', under: 'limeP' })
+    const out = [P(464.2, 414), [e[1][0], Z(414)], [e[0][0] + (e[1][0] - e[0][0]) * .05, e[0][1] + (e[1][1] - e[0][1]) * .05], ...rim, ...(top ? [[XT + .1, Z(331.5)]] : [(c => [c[0] - .1, c[1] + .004])(onC(sN)), [X(382), UP[i + 1][3](0)[1][1] + .03], P(382, 331.5)])]
+    // on the top floor the corner behind the round wall is a closet with a floor of its own
+    if (top) { T.slab(H, z, [P(439.6, 331.5), ...ringLine(), P(464.2, 366.2), ...out], y1, { h: .42, mat: 'flag', under: null }); A.plate(g, [P(464.2, 331.5), ...out], y1 - .42, false, M.limeP, { dens: .7 }) } else T.slab(H, z, [P(464.2, 331.5), ...out], y1, { h: .42, mat: 'flag', under: 'limeP' })
     // mouldings where the walls meet the landing and its underside
     const free = (x, zz) => (zz < Z(355.8) && (!top || x > XT + .1)) || (x > X(441.5) && zz > Z(357)), ce = y1 - .42 - .11; trimIn(r, ce, PR.crown(.11, .09), 'limeP', free, { over: true }); if (!top) trimIn(r, y1, SKIRT.slice(1).map(([a, b]) => [a, Math.max(0, b)]).concat([[0, .245]]), 'limeP', free, { pad: .02 }); else trimIn(r, y1, SKIRT.slice(1).map(([a, b]) => [a, Math.max(0, b)]).concat([[0, .245]]), 'limeP', (x, zz) => zz < Z(332.5) && x > XT + .1 && x < X(439.3), { pad: .02 }) })
   trimIn(r, LAND, SKIRT.slice(1).map(([a, b]) => [a, Math.max(0, b)]).concat([[0, .245]]), 'limeP', (x, zz) => x < X(402.6) && zz < Z(355.8), { pad: .02 }); trimIn(r, LAND - LH - .08, PR.crown(.08, .07), 'limeP', (x, zz) => x < X(403) && zz < Z(355.8), {})

@@ -11,6 +11,7 @@ export const fires = {
 export default (H, R) => {
   R('servhall', { like: 'servant', pri: 2, lm: 4, wall: ['plasterT', 0xefe0ba], dado: { h: 1.0, mat: 'oakRd', rows: [[.16, .94, .3]] }, rail: null, base: { h: .16, mat: 'oakRd' }, floor: 'mapleF', lamp: 'none', more: hall })
   R('servhall2', { like: 'servant', pri: 3, lm: 6, wall: ['plasterT', 0x5c2c26], dado: null, rail: null, base: { h: .2, mat: ['oakDk', 0xb09080] }, corn: { h: .24, d: .2, mat: ['cream', 0xe8dcc0] }, cornA: false, floor: 'oakB', ceil: { mat: ['ceil', 0xe8dcc4] }, case: { w: .13, mat: ['oakDk', 0xb09080] }, door: { style: 'p6', mat: 'oakDk' }, slope: 'wall', lamp: 'none', more: model })
+  R('sh2_cl', { like: 'closet', pri: 1, lm: 14, rays: 8, base: { h: .15, mat: ['oakDk', 0xb09080] }, case: { w: .1, mat: ['oakDk', 0xb09080] }, door: { style: 'p6', mat: 'oakDk' }, lamp: 'none', more: closet })
   R('organ', { like: 'servant', pri: 1, lm: 4, rail: null, floor: 'pineF', lamp: 'none', more: loft })
   R('observ', { like: 'servant', win: { wood: 'oakRd', stone: 'oakRd', fw: .055, bars: null }, pri: 2, lm: 6, ev: 1.1, wall: OAK, dado: { h: 3.0, mat: OAK, rows: [[.24, .96, .52], [1.08, 2.86, .52]], stile: .09 }, rail: null, base: { h: .2, mat: OAK }, corn: { h: .16, d: .13, mat: OAK }, floor: 'oakF', ceil: { mat: OAK, dens: 1.5, holes: [OBS.hole] }, slope: OAK, cheek: OAK, case: { w: .045, d: .022, mat: OAK }, door: { style: 'p6', mat: OAK }, lamp: 'none', more: observ })
   R('towerroom', { like: 'attic', win: { wood: 'oakRd', stone: 'oakRd', fw: .055, bars: null }, pri: 2, lm: 5, ev: 1.1, wall: ['plasterT', 0xe6d8b8], dado: { h: 1.9, mat: OAK, rows: [[.24, 1.76, .52]], stile: .09, cap: .06 }, base: { h: .2, mat: OAK }, floor: 'oakF', case: { w: .14, mat: OAK }, door: { style: 'p6', mat: OAK }, ceil: { mat: ['ceil', 0xf2e6c8] }, slope: ['plasterT', 0xe6d8b8], lamp: 'none', more: gallery4 })
@@ -53,6 +54,18 @@ function model (H, r) {
   for (const [x, y2, n, h2] of [[484, 337.8, 'view18', .44], [499, 337.8, 'view19', .46], [513.6, 337.8, 'view20', .46], [508, 412.8, 'view21', .46], [522, 412.8, 'arch2', .5], [483, 412.8, 'sargent_hunt', .6], [471.6, 359.6, 'arch3', .5], [471.6, 389.6, 'arch4', .5]]) q.pic(x, y2, 1.72, n, { h: h2, fr: n === 'sargent_hunt' ? 'gilt' : 'black', mount: n === 'sargent_hunt' ? 0 : .05 })
   for (const [x, y2] of [[478, 345], [530, 344.4], [480, 406.4]]) q.hang(K.pendant(H, { kind: 'globe', drop: .5, r: .11, i: 1.5 }), x, y2, K.BRASS()); q.curtains({ noCurt: 1, val: null, blind: .8, btint: 0x3a2a26 })
   H.note(r.z, [X(px), r.y + 1.3, Z(py) + 1.2], "The architect's model", 'Richard Morris Hunt had a model made in 1889, so that George Vanderbilt could see the house before it was built. This one is cut from the same shapes as the house you are walking in, at one thirty-second of its size.')
+}
+// ================= closet of the model room: a corner left over between the square walls and the round wall of the staircase. The plan shows its two partitions, with a narrow doorway in each; what stands in it is a guess
+function closet (H, r) {
+  const q = stage(H, r), g = r.z.g, y = r.y + 1.95, t = r.y + r.h, [a, b, c, d] = [X(463.7), X(465), Z(343.8), Z(350.2)]
+  // wall over the inner doorway
+  g.mat = M.plasterT; g.tint = 0xefe3bf; K.lq(g, [a, y, c], [a, y, d], [a, t, d], [a, t, c], 4); K.lq(g, [b, y, d], [b, y, c], [b, t, c], [b, t, d], 4); K.lq(g, [a, y, d], [a, y, c], [b, y, c], [b, y, d], 4); g.tint = WT
+  q.wall(K.shelfUnit(H, { w: .46, d: .34, h: 1.86, n: 6, fill: 'linen', back: 1, seed: 5 }), 467.2, 336.8, SL('pine', 'linen', 'china')); q.wall(K.shelfUnit(H, { w: .46, d: .34, h: 1.86, n: 6, fill: 'tins', back: 1, seed: 8 }), 467.2, 357, SL('pine', 'linen', 'china'))
+  const C = q.wall(K.trunk(H, { w: .95, d: .46, h: .5 }), 451.4, 331.7, SL('oakDk', 'leather', 'iron', WT, 0x4a3020), 0, .02); q.on(C, EX.rolls(H, 6, .62), -.12, .505, .24)
+  q.wall(EX.pegged(H, { w: .66, n: 3, who: 'maid', seed: 7 }), 460, 331.7, SL('oakDk', 'brass'), 1.72, 0); r.z.block.push({ c: [[457, 331.8], [463.6, 331.8], [463.6, 334.7], [457, 334.7]].map(p => [X(p[0]), Z(p[1])]), y0: r.y, y1: r.y + 1.75 })
+  q.wall(EX.brooms(H), 457.3, 346.4, SL('oakDk'), 1.66, 0, { solid: false }) // opposite the door: seen from the Model Room it says what this place is
+  q.hang(K.pendant(H, { kind: 'globe', drop: .16, r: .07, i: 2.2 }), 459.6, 344.2, K.BRASS())
+  H.note(r.z, [X(456), r.y + 1.3, Z(334)], 'Closet', 'A corner left over between the straight walls and the round wall of the Grand Staircase. The old plan shows its two thin walls and their narrow doorways. The door and everything kept in here are a guess.')
 }
 // ================= observatory
 const OAK = ['oak', 0xffeed6]

@@ -1,0 +1,25 @@
+<h1>The film</h1>
+<p class="lead">A narrated walk of eleven and a half minutes through the model, from the front door up to the roof and down to the kitchens.</p>
+<video controls playsinline preload="metadata" poster="film.jpg" width="1920" height="1080">
+{{sources}}
+<track kind="subtitles" src="film.vtt" srclang="en" label="English">
+<a href="film.mp4">Watch the film</a>
+</video>
+<h2>Go to a room</h2>
+<ol class="rooms">
+{{rooms}}
+</ol>
+<h2>How it was made</h2>
+<p>The film shows the same house that you can walk through here, with finer detail. A renderer that is part of the <a href="{{code}}">source code</a> traced the paths of light for each of its 20,958 frames. The score was composed by code and is played by the free instruments of MuseScore General. The narrator is a synthetic voice by ElevenLabs.</p>
+<h2>License</h2>
+<p>The film is offered under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, with credit to the photographers and artists whose pictures it shows. They are named under <a href="credits.html">Credits</a>. ElevenLabs’ own terms apply to the voice.</p>
+<script>
+(() => {
+  const v = document.querySelector('video'), L = [...document.querySelectorAll('.rooms a')], T = L.map(a => +a.dataset.t)
+  L.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); v.currentTime = T[i]; v.play().catch(() => {}); v.scrollIntoView({ block: 'nearest', behavior: 'auto' }) }))
+  let on = -1; const mark = () => { let i = T.length - 1; while (i > 0 && T[i] > v.currentTime + .05) i--; if (v.currentTime === 0 && v.paused) i = -1; if (i === on) return; if (L[on]) L[on].removeAttribute('aria-current'); if (L[i]) L[i].setAttribute('aria-current', 'true'); on = i }
+  v.addEventListener('timeupdate', mark); v.addEventListener('seeking', mark)
+  // a browser that promised the sharp copy and cannot show it goes on with the other one from the same place
+  v.addEventListener('error', () => { const s = v.querySelector('source[data-sharp]'); if (!s) return; const t = v.currentTime; s.remove(); v.load(); v.currentTime = t; v.play().catch(() => {}) })
+})()
+</script>

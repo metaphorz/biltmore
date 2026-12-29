@@ -10,6 +10,8 @@ export default (H, R) => {
   R('vestibule', { like: 'stoneHall', lm: 6, wall: 'lime', base: null, floor: null, ceil: () => {}, more: vestibule })
   // the two loggias: iron lanterns on the back wall (photo of the front loggia), palms, plain benches
   const lamp = (q, r, L, y) => { const m = K.lantern(H, { w: .32, h: .56, n: 6, i: 3.2, wall: 1 }); for (const [x, py] of L) H.put(r.z, m, onWall(r, x, py, y, .29), K.IRON, { solid: false }) }
+  // windows and glazed doors onto the west loggia and the terrace porch: a moulded limestone frame, like those of the outer walls. The open arches have their own
+  R(['wloggia', 'lgend', 'porch2'], { case: { ...H.S.stoneHall.case, by: { lgS: { w: 0 }, p2_a: { w: 0 } } }, reveal: 'limeXP' })
   R('floggia', { floor: null, ceil: { mat: 'guast', holes: [[[214.6, 333.4], [223.2, 333.4], [223.2, 339.4], [214.6, 339.4]]] } /* the hidden stair hangs through here in a stone casing */, more: (H, r) => { const q = stage(H, r); lamp(q, r, [[257.6, 333.4], [293, 333.4], [326.4, 333.4], [355, 333.4], [214.6, 378]], 2.35); q.pot(218.6, 337.6, 'palm', { y: .45, ph: 1.4, l: 1.0, n: 13, seed: 9, pm: 'terra', r: .26, h: .46 }) } })
   R('lgend', { more: (H, r) => lamp(stage(H, r), r, [[186.4, 227]], 2.45) })
   R('wloggia', { more: (H, r) => { const q = stage(H, r); lamp(q, r, [[252.9, 238.7], [339.4, 238.7], [424.8, 238.7]], 2.45); const b = K.bench(H, { w: 1.9, d: .5, h: .46, back: 1 }); for (const x of [296, 382.3]) q.wall(b, x, 238.7, SL('oakW', 'oakW'), 0, .04); for (const [x, y, s] of [[252.9, 235, 3], [339.4, 235, 5], [424.8, 235, 8]]) q.pot(x, y, 'broad', { ph: 1.1, l: .8, n: 14, seed: s, pm: 'terra', r: .22, h: .4 }) } })

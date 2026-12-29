@@ -4,7 +4,7 @@
 # In a copy of your own set REPO here and HOME and CODE in tools/site.mjs to your own addresses.
 # With --push the commit replaces the branch gh-pages on GitHub, which shows it a minute or two later.
 cd "$(dirname "$0")/.." || exit 1
-D=d6 # folder of the house data; a new name whenever the packed house has changed, so that page and data change together
+D=d8 # folder of the house data; a new name whenever the packed house has changed, so that page and data change together
 REPO=https://github.com/michaellomuscio/biltmore-house-model.git
 [ -f "$1" ] || { echo "first argument: a file with the commit message"; exit 1 }; M=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 zsh tools/app.sh all && node tools/site.mjs all $D || exit 1
