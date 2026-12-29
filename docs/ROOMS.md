@@ -85,8 +85,8 @@ Written while looking at reference photographs, all of them free pictures from W
 - Terracotta-red walls, sloped where the roof cuts in, white cornice; low oak bookcases between dormer windows with dark blue/green curtains;
   black grand piano, orchestrelle, billiard-sized table, tapestry armchairs, blue lamps; gold-framed ship painting; herringbone floor.
 - Up from the stair: 7 curved steps through a round arch in the red wall to a small lobby with cream pilasters (2, 3).
-## Model Room and its closet (fourth floor; no free photograph)
-- The architect's model of the house stands here; red walls and prints (guess).
+## Model Room and its closet (fourth floor; 080, 081 in `docs/photos.tsv` show the model, not the whole room)
+- The architect's model of 1889 stands here, drawn after both photographs (`src/kit/huntmodel.js`): cream walls, grey roofs and panes, dark green base that steps down at the south end. Unlike the finished house it has a plain library terrace with a bare pergola, a shallow closed roof on the Winter Garden, square-headed windows and a frieze of round openings on the entrance tower. Its north and west sides are not in the photographs and are copied from the house (guess). Dark red walls are in the photographs; the prints and furniture are a guess.
 - The old plan shows a corner between the Model Room, the straight walls and the round wall of the Grand Staircase: two thin walls with a narrow doorway each, no stair, no name. The model has a closet there, 4 m² (`CLOSET` in `src/plan/L4.js`), behind a door .70 m wide. Door, shelves, trunk, clothes and brooms are guesses.
 ## Halloween Room (89-91), Bowling (85, 129-135), Gym (70), change rooms (93, 104), Servants' dining (99), Smoking (100, 143), Gun (88)
 - Halloween: brick walls painted in yellow, blue-violet, green, black with fairground figures, cats, bats, trees, windows; grey floor; dark open ceiling with pipes; steel columns.
