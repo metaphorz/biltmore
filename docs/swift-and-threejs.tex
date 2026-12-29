@@ -1,0 +1,102 @@
+\section{What Swift gives the build}\label{sec:swift}
+Swift gives the house its light. JavaScript makes the shapes; the Swift program works out how light falls on them, once, before anyone opens the page.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}Yr@{}}
+\toprule
+\textbf{Step} & \textbf{What it computes} & \textbf{Here} \\
+\midrule
+\code{light} & Sky light, bounced sunlight and lamplight at 4,981,134 points. With 384 rays from each, that is about 1.9 billion first rays, before any bounces & 223 s \\\addlinespace
+\code{windows} & A small picture, by day and by lamplight, of what shows in each of 359 windows and outer doors & 4 s \\\addlinespace
+\code{ao} & Ambient occlusion: how open or enclosed each point of the furniture is & 3 s \\
+\bottomrule
+\end{tabularx}
+\caption{The three steps of \code{bakebin}, measured here.}
+\end{table}
+
+Figure~\ref{fig:layers} takes one view of the Library apart, using a switch built into the viewer. The surface colours alone (b) look flat. The baked light alone (c) carries the soft shading, the glow around the lamps and the dark corners. Together, with reflections and direct sun, they make the finished picture (a).
+
+\begin{figure}[H]\centering
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{library_day.jpg}\caption{Finished picture}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{library_colour.jpg}\caption{Surface colour, no light}\end{subfigure}\par\medskip
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{library_light.jpg}\caption{Baked light, no colour}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{library_storage.jpg}\caption{How the light is stored}\end{subfigure}
+\caption{The Library taken apart. In (d), green surfaces read a lightmap, red ones carry light at their vertices, and blue pieces take it from probes in the room.}\label{fig:layers}
+\end{figure}
+
+\subsection{Three ways to store light}
+\begin{description}[leftmargin=1.6em,style=nextline]
+\item[Lightmap] An image of the light, wrapped over large plain surfaces such as walls, floors and ceilings.
+\item[Light at the vertices] For mouldings and small architecture, whose corners are close enough together to hold it.
+\item[Probes] A grid of points in the room that record light from all directions. Furniture reads the nearest ones, so one stored chair can stand in twelve places and be lit correctly in each.
+\end{description}
+Daylight and lamplight are computed apart. That is why the house can change from day to night without being lit again.
+
+\subsection{What the browser still does}
+Not everything is baked. Direct sunlight and its shadows, the reflections and the glow around bright lamps are computed while one walks. Without the Swift step the rooms would still have sun patches near the windows, but no soft daylight reaching into the room and no pools of lamplight.
+
+\begin{figure}[H]\centering
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{front_day.jpg}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{front_night.jpg}\end{subfigure}\par\medskip
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{garden_day.jpg}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{garden_night.jpg}\end{subfigure}
+\caption{The entrance front and the Winter Garden by day and by night, from the same stored data.}
+\end{figure}
+
+\subsection{Why Swift, and why Metal}
+Two languages share the work. The heavy arithmetic is in Metal shaders (449 lines), which run on the graphics processor and use Apple's built-in ray tracing. The M4 Max speeds that up in hardware. The Swift side (351 long lines) loads the geometry, lays out the points to be lit, starts the shaders, then smooths the results and writes them to disk. Swift fits because it has direct access to Metal. JavaScript in a browser has none.
+
+\section{Could JavaScript replace it?}\label{sec:js}
+Most of the project already is JavaScript, and the visitor's browser never runs Swift. Only the light program would have to be ported. The table is an assessment; none of the options was tried.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}YY@{}}
+\toprule
+\textbf{Option} & \textbf{What it takes} & \textbf{Drawback} \\
+\midrule
+JavaScript with WebGPU & Rewrite the light shaders in WGSL and supply a bounding volume hierarchy (BVH), the search tree that finds what a ray hits; standard WebGPU has no built-in ray tracing & Slower lighting; results must be checked against the Swift version \\\addlinespace
+JavaScript on the processor & Worker threads and a BVH library such as \code{three-mesh-bvh} & Simplest to write, but probably much slower at 1.9 billion first rays \\\addlinespace
+No baking & Simple lights set in JavaScript & Loses most of the realism \\
+\bottomrule
+\end{tabularx}
+\caption{Ways to do without Swift.}
+\end{table}
+
+\textbf{Decision: keep Swift.} It works on this Mac and runs again only when geometry or lamps change. A WebGPU port would make sense if the build had to run on Windows, on Linux or entirely in a browser. In that case only \code{kernels.metal} and the matching parts of \code{main.swift} need porting, not the film renderer, and the Swift output would serve as the reference.
+
+\section{What this adds to a three.js workflow}\label{sec:three}
+The starting point was experience with Blender for geometry, Unreal for interaction and three.js for the web. The idea worth borrowing from this project is \emph{baking the light offline}. Swift is one way to do it. For most work Blender is the better one, because it is already part of the workflow.
+
+\subsection{Recommended route}
+\begin{enumerate}
+\item \textbf{Model} in Blender, or generate the geometry by code.
+\item \textbf{Bake} the light with Cycles into lightmap images. On an M4 Max, Cycles can use the same Metal ray tracing hardware as this project.
+\item \textbf{Export} the scene as glTF (\code{.glb}). Lightmaps are not part of core glTF, so they are usually saved as separate images.
+\item \textbf{Display} it in three.js, with each image assigned to \code{material.lightMap} and read through a second set of texture coordinates. Moving objects still need real-time lights or light probes.
+\end{enumerate}
+This resembles baked lighting in Unreal, with a web page as the result.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}Y@{}}
+\toprule
+\textbf{Tool} & \textbf{Best at} \\
+\midrule
+Blender & Modelling and baking \\
+three.js & Interactive viewing on the web \\
+Unreal & High-end real-time interaction, mostly outside the browser \\
+Swift and Metal & Heavy custom computation on a Mac's graphics processor \\
+\bottomrule
+\end{tabularx}
+\caption{What each tool is for.}
+\end{table}
+
+\subsection{When a light program of one's own pays off}
+\begin{itemize}
+\item \textbf{The scene is generated by code} and one command should rebuild everything. Blender can also be run from the command line, so that is worth trying first.
+\item \textbf{The light needs a special form.} This project mixes lightmaps, vertices and probes, and packs them for its own viewer.
+\item \textbf{The computation is not a picture}: simulation, visibility analysis, very large scans.
+\end{itemize}
+The cost is that the build step then needs a Mac. The finished page still runs anywhere.
+
+\subsection{A first experiment}
+One room is enough: model it in Blender, bake its daylight, load it in three.js, and add a switch between baked and unbaked light. Figure~\ref{fig:layers} shows the difference to look for.

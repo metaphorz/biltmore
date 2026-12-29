@@ -1,0 +1,56 @@
+\section{Maintenance}
+\subsection{Running}
+The finished house is in \path{out/all/dist}. No rebuild is needed to see it:
+\begin{Verbatim}[fontsize=\small]
+cd ~/code/visualization/biltmore
+python3 -m http.server 8000 --bind 127.0.0.1 -d out/all/dist
+\end{Verbatim}
+Then open \url{http://127.0.0.1:8000/}. \emph{Rooms} picks a room, \emph{Night} changes the light and \emph{Help} lists the controls. The author's public copy, without the changes below, is at \url{https://michaellomuscio.github.io/biltmore-house-model/}.
+
+\subsection{Rebuilding the house}
+\begin{Verbatim}[fontsize=\small]
+npm ci
+python3 -m venv .venv && .venv/bin/pip install numpy pillow scipy
+mkdir -p out && .venv/bin/python src/tex/make.py
+swiftc -O bake/main.swift bake/film.swift -o out/bakebin
+zsh tools/house.sh all 384       # geometry, light, packing
+zsh tools/app.sh all             # the page only: a second or two
+\end{Verbatim}
+After a change to \path{src/view} only the last line is needed.
+
+\subsection{Local changes}
+All are on the local branch \code{local-fixes-and-docs}, not on GitHub. \code{git diff main -- bake src} shows them.
+
+\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}Y@{}}
+\toprule
+\code{bake/film.swift} & one expression split so that Swift 6.2.1 compiles it \\
+\code{src/view/shaders.js} & \code{centroid} interpolation; the edge-smoothing shader \code{FAA} \\
+\code{src/view/engine.js} & runs that shader as the last pass; \code{House.engine.noAA = true} in the console turns it off \\
+\code{src/view/main.js} & resolution limits, recovery, and resizing before drawing \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Rebuilding this document}
+\begin{Verbatim}[fontsize=\small]
+DIST=out/all/dist node tools/play.mjs docs/capture_figures.mjs docs/figures
+cd docs && latexmk -xelatex biltmore.tex
+\end{Verbatim}
+The first line retakes the screenshots in a private headless Chrome. The two \path{music_curtain_*.png} comparisons in Section~\ref{sec:aa} were made once, from the original and the changed viewer, and are not retaken by it.
+
+\subsection{Files of this document}
+\begin{tabularx}{\linewidth}{@{}p{.36\linewidth}Y@{}}
+\toprule
+\code{biltmore.tex} & title page and structure \\
+\code{development-conversation.tex} & the project, its sources, the local build \\
+\code{swift-and-threejs.tex} & light, JavaScript, three.js \\
+\code{aliasing.tex} & the aliasing study \\
+\code{conversation-ledger.tex} & requests and outcomes \\
+\code{maintenance.tex} & this section \\
+\code{capture\_figures.mjs} & retakes the screenshots \\
+\bottomrule
+\end{tabularx}
+
+The Markdown and TSV files beside them are the original author's notes and were not changed.
+
+\subsection{Credits}
+Model, viewer, light program and film: Michael Lomuscio, with Claude (MIT License). Some pictures in the rooms come from photographs under CC BY-SA licences and the map data from OpenStreetMap contributors (ODbL); \code{NOTICE.md} names them all. This record and the local changes: Paul Fishwick \& Claude Code.

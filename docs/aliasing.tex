@@ -1,0 +1,54 @@
+\section{Aliasing and the black flash}\label{sec:aa}
+A screenshot of the Music Room at night showed white specks scattered over the curtains and stair-stepped edges. Later came a second observation: a brief black flash while moving slowly, which could not be reproduced after about a minute. The causes turned out to be four separate faults in the viewer. None of them lies in the baked light, so nothing had to be lit again.
+
+\begin{figure}[H]\centering
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{music_curtain_before.png}\caption{Original}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{music_curtain_after.png}\caption{Changed}\end{subfigure}
+\caption{A window of the Music Room at night, enlarged three times. Each pixel of the screenshot is shown as a square.}\label{fig:music}
+\end{figure}
+
+\subsection{Specks: values read outside the triangle}
+The viewer uses multisampling: each pixel is tested at four places, but its colour is computed once, at the middle. On the edge of a triangle the middle can lie outside it. Colour, light and direction are then extended beyond the triangle's edge, and on a thin fold of cloth they can come out far too bright.
+
+The viewer's debug switch showed the specks in the baked light term and not in the surface colour. Declaring the interpolated values \code{centroid}, which makes the graphics processor read them inside the triangle, removed them.
+
+\subsection{Jagged edges: averaging before the tone curve}
+The four samples are averaged while brightness is still unlimited, and only then compressed for the screen. One sample of a lamp or a bright window outweighs the other three, so the edge jumps instead of blending. A last pass now smooths edges in the finished picture (FXAA, after Timothy Lottes).
+
+\subsection{Blur that never cleared}
+When frames are slow the viewer lowers its resolution, down to 55 percent. It raised it again only if frames took less than 15 ms, and never after three reductions. A 60 Hz screen never reports less than 16.7 ms, so on such a screen a slow moment left the picture coarse until the page was reloaded. The screenshot was taken while this document's figures were being rendered on the same graphics processor, which may well have set this off.
+
+The limit is now 18 ms. Each reduction doubles the wait before the next attempt to rise, so the size does not swing back and forth. The largest size on a computer was also raised, from 3.2 to 5 million pixels.
+
+\subsection{The black flash}
+Changing the resolution wipes the canvas. The viewer did so just \emph{after} drawing a frame, so the screen showed an empty one. This happened once for every reduction and stopped when the lowest size was reached, which agrees with a flash that could not be reproduced later. The size is now changed just \emph{before} drawing.
+
+\subsection{Tests}
+All were run here, in headless Chrome.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+\textbf{Test} & \textbf{Original} & \textbf{Changed} \\
+\midrule
+Isolated bright pixels, 25 places by day and night (50 views) & 99,570 & 15,497 \\
+\quad Music Room, night & 1,725 & 66 \\
+\quad Library, day & 5,882 & 556 \\
+\quad Library terrace, day (the highest count) & 19,214 & 5,181 \\\addlinespace
+Width of a 1440-pixel picture after 9 s of forced slow frames & 915 & 915 \\
+\quad 45 s after the slowdown ended & 792 & 1440 \\
+\quad 120 s after & 792 & 1440 \\\addlinespace
+Black frames at a change of size & 4 of 4 & 0 of 7 \\
+\bottomrule
+\end{tabularx}
+\caption{Before and after. An isolated bright pixel is one more than 70 of 255 levels above the middle value of the 5\,$\times$\,5 pixels around it. The count also includes real glints and gaps between leaves, so zero is not the goal.}
+\end{table}
+
+The count fell in all 50 views. At 2750\,$\times$\,1585 pixels, five places took 12 to 15 ms a frame (median) on the M4 Max, within the 16.7 ms of a 60 Hz screen. The slowest single frames took 19 to 31 ms. The project's own visitor tests for a lost graphics context and for walking through a narrow door still pass.
+
+\subsection{What remains}
+\begin{itemize}
+\item Smoothing edges costs a little sharpness. Leaves on the Library terrace and the thinnest glazing bars are slightly softer than before.
+\item Very thin lines can still break up, and fine folds can still shimmer in motion. Only still pictures were compared.
+\item The changes were tested in Chrome on one Mac, not in Safari, on a phone or on a tablet.
+\end{itemize}

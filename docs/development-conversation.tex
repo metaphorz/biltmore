@@ -1,0 +1,90 @@
+\section{What the project is}\label{sec:what}
+Biltmore House stands in Asheville, North Carolina. This model of it runs in a web page and can be walked through, by day and by night, from the wine cellar to the roof. No part was modelled by hand and no finished 3D models were used: every room, chair and moulding is produced by a program.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}Y@{}}
+\toprule
+Rooms & 324 \\
+Triangles & 32,565,124 in the whole house, 18,063,478 stored (a chair that stands in twelve places is stored once) \\
+Different pieces & 3,542, standing in 16,462 places; 371 door leaves \\
+Time to make & Three days, 25 to 28 December 2026 \\
+Tokens & 17.5 million written, 1.9 billion read, 96 percent of the input from the cache \\
+Viewer & WebGL2, written directly, without a 3D library \\
+Download & 146 MB; the page opens after about 50 MB and loads other rooms as one walks \\
+Licence & MIT, with exceptions listed in \code{NOTICE.md} \\
+\bottomrule
+\end{tabularx}
+\caption{The project in numbers. All figures are from the project's README.}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{banquet_day.jpg}\caption{Banquet Hall}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{gallery_day.jpg}\caption{Tapestry Gallery}\end{subfigure}\par\medskip
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{mainkit_day.jpg}\caption{Main kitchen}\end{subfigure}\hfill
+\begin{subfigure}{.495\linewidth}\includegraphics[width=\linewidth]{pool_day.jpg}\caption{Swimming pool}\end{subfigure}
+\caption{Four rooms from the local copy.}
+\end{figure}
+
+\subsection{From plan to page}
+\begin{enumerate}
+\item \textbf{Plan and rooms} (\code{src/}, JavaScript). Each room is a short program: outline, heights, openings, mouldings, furniture.
+\item \textbf{Build} (\code{build.mjs}, Node). Runs those programs and writes the geometry.
+\item \textbf{Surfaces} (\code{src/tex}, Python). Draws wood, stone, damask, carpets and tiles.
+\item \textbf{Light} (\code{bake/}, Swift and Metal). Traces rays through the finished geometry and stores the light.
+\item \textbf{Pack} (\code{pack.mjs}, Node). Compresses geometry and light into files for the web.
+\item \textbf{View} (\code{src/view}, JavaScript). Loads and draws the house.
+\end{enumerate}
+A separate renderer, also in Swift and Metal, made the narrated film. It was not run here.
+
+\section{Where the detail comes from}\label{sec:sources}
+The house looks as if it had been copied from a catalogue of its contents. The project's notes list no such database. They describe photographs, plans, a laser scan and a great deal of reading of pictures.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}Yp{.27\linewidth}@{}}
+\toprule
+\textbf{Source} & \textbf{What it gave} & \textbf{Recorded in} \\
+\midrule
+713 photographs on Wikimedia Commons (407 inside, 306 outside) & Mouldings, furniture, colours, the arrangement of rooms & \code{docs/photos.tsv}, \code{docs/ROOMS.md} \\\addlinespace
+As-built floor plans, labelled & Walls, openings, names and sizes of rooms & \code{docs/RESEARCH.md} \\\addlinespace
+U.S. Geological Survey laser scan, 3.87 million points & Heights of roofs, terraces and ground & \code{docs/RESEARCH.md} \\\addlinespace
+National Historic Landmark nomination, 2005 & Written description of house and gardens & \code{docs/RESEARCH.md} \\\addlinespace
+Open museum collections, chiefly Cleveland (181 entries) and Chicago (100) & Paintings and prints in the public domain & \code{docs/art\_sources.tsv} \\\addlinespace
+OpenStreetMap & Paths, roads, flower beds, garden walls & \code{NOTICE.md} \\
+\bottomrule
+\end{tabularx}
+\caption{The evidence. Counts were taken from the project's own lists.}
+\end{table}
+
+\subsection{Measuring from a photograph}
+A photograph has no scale, but things in it have known sizes: a tile, a door, a step. From several of these a script works out where the camera stood and how it was pointed. Furniture can then be placed along the camera's lines of sight. The dome over the Grand Staircase was measured this way from seven photographs.
+
+\subsection{What is not correct}
+The model is not exact, and the project says so.
+\begin{itemize}
+\item \textbf{Furniture by guess.} Where no free photograph was found, the outline, doors and windows follow the plans and the furniture is ``a guess from the period''. The viewer attaches that note to 35 kinds of room, among them the servants' rooms and several named guest rooms. The whole sub-basement was also laid out by guess.
+\item \textbf{Stand-ins.} Works still in copyright were replaced. The modern family portrait in the second-floor Living Hall, for example, is an old portrait in the same format.
+\item \textbf{Which print hangs where} is often unknown. Prints of the right kind and date were used.
+\item \textbf{Heights.} The floors at 12.1 and 16.6 metres are about half a metre higher than in reality, judged against the outside windows.
+\end{itemize}
+
+\section{The local build}\label{sec:build}
+The repository holds source only, not the finished house. It was cloned with its history into \path{~/code/visualization/biltmore} and built on an Apple M4 Max with macOS, Swift 6.2.1, Node 24.21 and Python 3.15.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}Yrl@{}}
+\toprule
+\textbf{Step} & \textbf{Time} & \textbf{Result} \\
+\midrule
+Draw surface textures & 17 s & 10.7 MB \\
+Compile the light program & 14 s & \code{out/bakebin} \\
+Build geometry & 32 s & 334 zones, 18,042,250 triangles after welding \\
+Light & 223 s & 4,981,134 points, 384 rays each, 1,330 lamps \\
+Window pictures and ambient occlusion & 8 s & 359 windows; 24,425,434 vertices \\
+Pack & 25 s & 130 packs, 146 MB \\
+\bottomrule
+\end{tabularx}
+\caption{The build, measured here. The house script took 288 seconds in all. The README reports about ten minutes for the whole build on a MacBook Air with an M4.}
+\end{table}
+
+\subsection{One repair to compile}
+Swift 6.2.1 refused one line of \code{bake/film.swift}: ``the compiler is unable to type-check this expression in reasonable time''. The line joined many short lists in one expression with few declared types, which leaves the compiler a very large number of combinations to consider. It was split into steps with stated types. The values and their order are unchanged by inspection, but the film renderer that uses them has not been run.

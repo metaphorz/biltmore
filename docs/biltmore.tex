@@ -1,0 +1,60 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.78in,headheight=15pt,footskip=25pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=.87]{Menlo}
+\usepackage{graphicx,xcolor,booktabs,tabularx,array,enumitem,fancyhdr,microtype}
+\usepackage{caption,subcaption,float,placeins,xurl,hyperref,needspace,etoolbox,fancyvrb}
+\pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
+\definecolor{ink}{HTML}{2B2A26}
+\definecolor{accent}{HTML}{2F6B62}
+\definecolor{muted}{HTML}{6F6A5E}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Biltmore House in a browser: building, lighting and studying a code-made model},pdfauthor={Paul Fishwick and Claude Code}}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.6em,itemsep=4pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily BILTMORE HOUSE IN A BROWSER / A LIVING RECORD}
+\fancyhead[R]{\small\sffamily December 2026}
+\fancyfoot[L]{\small\color{muted}Unofficial. Model by Michael Lomuscio}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ledgerentry}[3]{\item\begin{minipage}[t]{\linewidth}\textbf{#1}\par\emph{User contribution (paraphrased):} #2\par\emph{Decision or outcome:} #3\end{minipage}}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+\begin{titlepage}
+{\small\sffamily\color{accent}A HOUSE MADE OF CODE}\par\vspace{12pt}
+{\Huge\sffamily\bfseries Biltmore House in a Browser}\par\vspace{8pt}
+{\LARGE Building, lighting and studying a model made by code}\par\vspace{9pt}
+{\large 324 rooms, 32.6 million triangles, one web page.}\par
+\begin{center}\includegraphics[height=4.4in,width=.98\linewidth,keepaspectratio]{front_day.jpg}\end{center}
+{\small\color{muted}The entrance front, in the copy built on this Mac on 29 December 2026 and shown by the project's own WebGL2 viewer.}\par\vspace{12pt}
+The model is the work of \textbf{Michael Lomuscio}, who directed Claude in writing it: \url{https://github.com/michaellomuscio/biltmore-house-model}. This document records how a local copy was built, what its Swift program contributes, how the same ideas carry over to Blender and three.js, and what was changed in the copy.
+\vfill
+{\large This record: Paul Fishwick \& Claude Code}\par
+{\small Project conversation: 29 December 2026\quad |\quad Living edition: \today}\par\smallskip
+{\footnotesize\color{muted}Not made, approved or sponsored by The Biltmore Company. ``Biltmore'' is its trademark.}
+\end{titlepage}
+\section*{How to read this document}
+Section~\ref{sec:what} describes the project and Section~\ref{sec:sources} the evidence behind it. Section~\ref{sec:build} records the local build. Sections~\ref{sec:swift} to~\ref{sec:three} answer the questions raised in the conversation: what Swift does here, whether JavaScript could replace it, and what it could add to a three.js workflow. Section~\ref{sec:aa} covers the aliasing seen in the Music Room, a black flash, and their repair. The appendices hold the conversation ledger and maintenance notes.
+
+Three kinds of statement are kept apart. Figures \emph{measured here} come from the build or tests on this Mac. Figures \emph{from the project} are taken from its README and notes. \emph{Recommendations} are judgements from the conversation and have not been tried.
+\tableofcontents
+\clearpage
+\input{development-conversation.tex}
+\clearpage
+\input{swift-and-threejs.tex}
+\clearpage
+\input{aliasing.tex}
+\clearpage
+\appendix
+\input{conversation-ledger.tex}
+\clearpage
+\input{maintenance.tex}
+\end{document}
