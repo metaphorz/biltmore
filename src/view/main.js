@@ -54,7 +54,7 @@ async function toggleLight () { await hold(async () => { await dark(); night = !
 const keep = () => { const p = P.p, s = { p: [p.x, p.y, p.z, P.yaw, P.pitch].map(v => +v.toFixed(3)), night, name: room }; store.set(s); return s }
 // eye and room of the visitor
 function aim () { const p = P.p, z = p.f && E.byId.get(p.f.z), b = still.matches ? 0 : Math.sin(P.dist * 4.1) * .012 * Math.min(1, Math.hypot(P.vx, P.vz) / 2); E.eye = [p.x, P.eyeY + b, p.z]; E.yaw = P.yaw; E.pitch = P.pitch; E.cur = z && !z.ext ? z : null }
-function size () { const w = innerWidth, h = innerHeight; dprMax = Math.min(devicePixelRatio || 1, small ? 1.6 : coarse ? 1.5 : 1.5); const k = Math.min(dprMax, Math.sqrt((small ? 1.1e6 : 3.2e6) / (w * h))) * scale; E.resize(w * k, h * k); E.fov = h > w ? 78 : 66 }
+function size () { const w = innerWidth, h = innerHeight; dprMax = Math.min(devicePixelRatio || 1, small ? 1.6 : coarse ? 1.5 : 2); const k = Math.min(dprMax, Math.sqrt((small ? 1.1e6 : coarse ? 3.2e6 : 5e6) / (w * h))) * scale; E.resize(w * k, h * k); E.fov = h > w ? 78 : 66 }
 
 function frame (t) {
   requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); const raw = t - last; last = t; if (busy || lost || document.hidden || part(open)) return
@@ -63,10 +63,11 @@ function frame (t) {
   // walking against a closed glazed door opens it; it falls shut again behind
   part(() => { if (P.wish && P.stuck > .12) { const g = D.front(P.p, Math.atan2(P.wish[0], -P.wish[1]), 1); if (g && g.win && g.to === 0) { D.set(g, 1); P.stuck = 0 } } if (n % 30 === 0) for (const g of D.all) if (g.win && g.to === 1 && Math.hypot(g.c[0] - P.p.x, g.c[2] - P.p.z) > 5) D.set(g, 0) })
   const act = go || dr || turn || look || E.dirty || E.yaw !== frame.y || E.pitch !== frame.q || E.zones.some(z => z.state === 1); frame.y = E.yaw; frame.q = E.pitch; idle = act ? 0 : idle + 1; E.dirty = false; n++
-  if (idle < 40 || n % 4 === 0) part(() => { E.render(dt); if (act && raw < 200) pace(raw) }); if (n % 8 === 0) { part(where); part(prompt); part(() => { E.trim(); if (!go || n % 24 === 0) E.ahead(small ? 1 : 2) }) } if (n % 300 === 0) part(keep)
+  if (idle < 40 || n % 4 === 0) part(() => { if (act && raw < 200) pace(raw) /* before the picture is drawn: a new size wipes the canvas, which would show as a black flash */; E.render(dt) }); if (n % 8 === 0) { part(where); part(prompt); part(() => { E.trim(); if (!go || n % 24 === 0) E.ahead(small ? 1 : 2) }) } if (n % 300 === 0) part(keep)
 }
-// fewer pixels when the machine cannot keep up
-function pace (ms) { times.push(ms); if (times.length < 45) return; const s = times.sort((a, b) => a - b)[22]; times = []; if (s > 27 && scale > .55) { slow++; scale = Math.max(.55, scale * .86); size() } else if (s < 15 && scale < 1 && slow < 3) { scale = Math.min(1, scale * 1.08); size() } }
+// fewer pixels when the machine cannot keep up, and more again when it can. A 60 Hz screen never reports less than 16.7 ms, so 18 counts as keeping up; each cut makes the next attempt wait longer (about 1.5 s, 3 s ... 24 s), so the size does not swing
+let good = 0
+function pace (ms) { times.push(ms); if (times.length < 45) return; const s = times.sort((a, b) => a - b)[22]; times = []; if (s > 27 && scale > .55) { slow++; good = 0; scale = Math.max(.55, scale * .86); size() } else if (s < 18 && scale < 1) { if (++good >= Math.min(32, 1 << slow)) { good = 0; scale = Math.min(1, scale * 1.08); size() } } else good = 0 }
 
 function where () { const f = P.p.f; if (!f) return; const z = E.byId.get(f.z); if (z.id === zoneId && !z.ext) return; zoneId = z.id; let name = z.name, fl; if (z.ext) { const y = P.p.y; let b = null, bd = 1e9; for (const s of SPOTS.places) { const d = Math.hypot(s.x - P.p.x, s.z - P.p.z) + Math.abs(s.y - y) * 6; if (d < bd) { bd = d; b = s } } name = b && bd < 26 ? b.name : 'Grounds'; fl = y > 14 ? 'Roof' : y > 4 ? 'Second floor' : 'Outside' } else fl = FLOORS.find(q => q[0] === floorOf(z))[1]
   if (name !== room) { room = name; $('room').textContent = name; $('floor').textContent = fl; $('bAbout').hidden = !about(z).length; emit('room', z) } }

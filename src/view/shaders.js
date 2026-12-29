@@ -15,7 +15,8 @@ layout(location=5) in vec4 iA;layout(location=6) in vec4 iB;layout(location=7) i
 uniform sampler3D uProbe;uniform vec4 uPr0,uPr1,uPr2;
 #endif
 uniform vec4 uB0,uB1;uniform vec2 uLS;
-out vec3 vW,vN,vC,vL;out vec2 vT;out vec2 vU;out vec2 vI;
+// centroid: at the edge of a triangle the values are read inside it. Without this, multisampling reads them beyond the edge, and thin folds (curtains, fringes) sparkle
+centroid out vec3 vW,vN,vC,vL;centroid out vec2 vT;centroid out vec2 vU;out vec2 vI;
 vec3 oct(vec2 e){vec3 v=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);if(v.y<0.)v.xz=(1.-abs(v.zx))*vec2(v.x>=0.?1.:-1.,v.z>=0.?1.:-1.);return normalize(v);}
 // light on a surface with normal n from four stored numbers; this form (after Geomerics) stays positive, so the side away from a lamp keeps its true colour
 float sh1(vec4 c,vec3 n){float l=length(c.yzw),r=min(l/max(c.x,1e-6),.98),q=.5+.5*dot(c.yzw,n)/max(l,1e-6),p=1.+2.*r,a=(1.-r)/(1.+r);return c.x*(a+(1.-a)*(p+1.)*pow(max(q,1e-4),p));}
@@ -37,7 +38,7 @@ void main(){
 #endif
  vI=vec2(vM,vK);vW=p;vN=n;gl_Position=uVP*vec4(p,1.);}`
 export const FS = COMMON + SKY + `
-in vec3 vW,vN,vC,vL;in vec2 vT;in vec2 vU;in vec2 vI;int vM,vK;
+centroid in vec3 vW,vN,vC,vL;centroid in vec2 vT;centroid in vec2 vU;in vec2 vI;int vM,vK;
 uniform sampler2D uMat;uniform sampler2DArray uA,uNm;uniform sampler2D uLM;uniform sampler3D uProbe;uniform vec4 uPr0,uPr1,uPr2;uniform samplerCube uCube;uniform vec4 uCb0,uCb1,uCp;uniform sampler2DShadow uSh,uSh2;uniform sampler2D uPic;uniform vec4 uPicF;uniform vec4 uSq[36];uniform float uPass;uniform highp sampler2D uPort;uniform float uClip;
 layout(location=0) out vec4 o;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
@@ -129,6 +130,13 @@ export const FDOWN = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D t;uniform vec4 k;out vec4 o;vec3 g(vec2 p){vec3 c=texture(t,p).rgb;if(k.z>0.){uvec3 b=floatBitsToUint(c)&0x7fffffffu;if(b.x>=0x7f800000u||b.y>=0x7f800000u||b.z>=0x7f800000u)return vec3(0.);c=clamp(c,0.,200.);float l=max(c.r,max(c.g,c.b));c*=smoothstep(k.z,k.z*3.5,l)/(1.+l*.03);}return c;}void main(){vec2 p=k.xy;vec3 a=g(u+p*vec2(-1,-1))+g(u+p*vec2(1,-1))+g(u+p*vec2(-1,1))+g(u+p*vec2(1,1));vec3 b=g(u)*4.+g(u+p*vec2(-2,0))+g(u+p*vec2(2,0))+g(u+p*vec2(0,-2))+g(u+p*vec2(0,2));o=vec4(a*.125+b*.0625,1.);}`
 export const FUP = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D t;uniform vec4 k;out vec4 o;void main(){vec2 p=k.xy;vec3 c=texture(t,u).rgb*4.;c+=(texture(t,u+vec2(p.x,0)).rgb+texture(t,u-vec2(p.x,0)).rgb+texture(t,u+vec2(0,p.y)).rgb+texture(t,u-vec2(0,p.y)).rgb)*2.;c+=texture(t,u+p).rgb+texture(t,u-p).rgb+texture(t,u+vec2(p.x,-p.y)).rgb+texture(t,u+vec2(-p.x,p.y)).rgb;o=vec4(c/16.*k.z,1.);}`
+// smooths the edges of the finished picture (after FXAA by T. Lottes). Multisampling averages before the tone curve, so an edge against a lamp or a window stays jagged without it
+export const FAA = `#version 300 es
+precision highp float;in vec2 u;uniform sampler2D t;uniform vec4 k;out vec4 o;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec2 p=k.xy;vec3 m=texture(t,u).rgb;float a=L(texture(t,u+p*vec2(-1,-1)).rgb),b=L(texture(t,u+p*vec2(1,-1)).rgb),c=L(texture(t,u+p*vec2(-1,1)).rgb),d=L(texture(t,u+p).rgb),e=L(m),lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));
+ if(hi-lo<max(.03,hi*.09)){o=vec4(m,1.);return;}
+ vec2 r=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float q=max((a+b+c+d)*.03125,.0078125);r=clamp(r/(min(abs(r.x),abs(r.y))+q),-8.,8.)*p;
+ vec3 A=.5*(texture(t,u-r/6.).rgb+texture(t,u+r/6.).rgb),B=A*.5+.25*(texture(t,u-r*.5).rgb+texture(t,u+r*.5).rgb);float l=L(B);o=vec4(l<lo||l>hi?A:B,1.);}`
 export const FTONE = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D t,b;uniform vec3 w;uniform vec4 k;out vec4 o;
 vec3 agx(vec3 v){const mat3 A=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);v=A*max(v,vec3(1e-7));v=clamp((log2(v)+12.47393)/(4.026069+12.47393),0.,1.);vec3 x2=v*v,x4=x2*x2;v=15.5*x4*x2-40.14*x4*v+31.96*x4-6.868*x2*v+.4298*x2+.1191*v-.00232;
