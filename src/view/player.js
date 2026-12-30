@@ -59,7 +59,7 @@ export class Doors {
     for (const [op, l] of E.byOp) { const g = { op, l, jib: l.some(d => d.jib), win: l.some(d => d.win), name: l.find(d => d.name)?.name || 'Door', locked: l.some(d => d.locked), seg: [], z: new Set() }; let x = 0, y = 1e9, z = 0; for (const d of l) { const b = E.M.libs[d.h].box, m = d.m, w = b[3]; g.seg.push([m[9], m[11], m[9] + m[0] * w, m[11] + m[2] * w, m[10] + b[1], m[10] + b[4]]); x += (m[9] + m[0] * w / 2) / l.length; z += (m[11] + m[2] * w / 2) / l.length; y = Math.min(y, m[10]); d.full = (d.open || 1) * d.max; g.z.add(d.zone) } g.c = [x, y, z]; g.t = g.to = l[0].jib || !l[0].open ? 0 : 1; this.all.push(g); this.by.set(op, g) }
     this.wall() }
   wall () { this.W.dyn = this.all.filter(g => g.t < .55).flatMap(g => g.seg) }
-  set (g, to) { if (g.locked || g.to === to) return false; g.to = to; this.busy.add(g); return true }
+  set (g, to) { if (g.locked || g.to === to) return false; g.to = to; this.busy.add(g); if (this.moved) this.moved(g, to); return true }
   step (dt, p) { for (const g of this.busy) { if (g.to < g.t && this.touch(g, p, .34)) { g.to = 1; continue } const was = g.t < .55; g.t += Math.sign(g.to - g.t) * Math.min(Math.abs(g.to - g.t), dt / (g.win ? .7 : .85)); const e = g.t * g.t * (3 - 2 * g.t); for (const d of g.l) this.E.setDoor(this.E.M.doors.indexOf(d), d.full * e); if (was !== g.t < .55) this.wall(); if (g.t === g.to) { this.busy.delete(g); this.E.shadowDirty = true } } return this.busy.size > 0 }
   touch (g, p, r) { if (Math.abs(p.y - g.c[1]) > 1.2) return false; return g.seg.some(([a, b, c, d]) => { const x = c - a, z = d - b, t = Math.max(0, Math.min(1, ((p.x - a) * x + (p.z - b) * z) / (x * x + z * z || 1))); return Math.hypot(p.x - a - x * t, p.z - b - z * t) < r }) }
   // the door in front of the visitor
@@ -88,9 +88,12 @@ export class Air {
 }
 // blinds at the windows: rolled up, or down to where they usually hang
 export class Shades {
-  constructor (E) { this.E = E; this.busy = new Set() }
+  constructor (E, D) { this.E = E; this.busy = new Set(); const N = E.shades.filter(s => s.net)
+    // the net curtains of one arch belong to the glass door in it
+    for (const s of N) { let b = null, bd = 1.9; for (const g of D ? D.all : []) if (g.win) { const d = Math.hypot(g.c[0] - s.m[9], g.c[2] - s.m[11]); if (d < bd) { bd = d; b = g } } s.door = b; if (b) (b.nets = b.nets || []).push(s) } if (D) D.moved = (g, to) => { for (const s of g.nets || []) this.set(s, to ? 0 : 1) } }
+  set (s, to) { if (s.to !== to) { s.to = to; this.busy.add(s) } }
   // the blind a line of sight meets, rolled up or not: [blind, distance]
-  aim (o, d, zone, far = 6) { let best = null; for (const s of this.E.shades) { if (s.z !== zone) continue; const m = s.m, e = [m[9] + m[6] * s.d - o[0], m[10] + m[7] * s.d - o[1], m[11] + m[8] * s.d - o[2]], n = d[0] * m[6] + d[1] * m[7] + d[2] * m[8]; if (Math.abs(n) < 1e-4) continue; const t = (e[0] * m[6] + e[1] * m[7] + e[2] * m[8]) / n; if (t < .1 || t > far || best && t > best[1]) continue; const q = [0, 1, 2].map(k => d[k] * t - e[k]), u = q[0] * m[0] + q[1] * m[1] + q[2] * m[2], v = q[0] * m[3] + q[1] * m[4] + q[2] * m[5]; if (Math.abs(u) < s.w + .04 && v < .1 && v > -s.len - .06) best = [s, t] } return best }
-  use (s) { s.to = s.to ? 0 : 1; this.busy.add(s) }
-  step (dt) { for (const s of this.busy) { s.t += Math.sign(s.to - s.t) * Math.min(Math.abs(s.to - s.t), dt / .8); const e = s.t * s.t * (3 - 2 * s.t), a = Math.min(.5, .1 / s.len); this.E.setShade(s, a + (1 - a) * e); if (s.t === s.to) { this.busy.delete(s); this.E.shadowDirty = true } } return this.busy.size > 0 }
+  aim (o, d, zone, far = 6) { let best = null; for (const s of this.E.shades) { if (s.z !== zone && !(s.net && zone && zone.ext)) continue; const m = s.m, e = [m[9] + m[6] * s.d - o[0], m[10] + m[7] * s.d - o[1], m[11] + m[8] * s.d - o[2]], n = d[0] * m[6] + d[1] * m[7] + d[2] * m[8]; if (Math.abs(n) < 1e-4) continue; const t = (e[0] * m[6] + e[1] * m[7] + e[2] * m[8]) / n; if (t < .1 || t > far || best && t > best[1]) continue; const q = [0, 1, 2].map(k => d[k] * t - e[k]), u = q[0] * m[0] + q[1] * m[1] + q[2] * m[2], v = q[0] * m[3] + q[1] * m[4] + q[2] * m[5]; if (s.net && s.to === 0 && s.door && s.door.to && u * s.net < s.w * .55) continue /* an open doorway: only the gathered cloth counts */; if (Math.abs(u) < s.w + .04 && v < .1 && v > -s.len - .06) best = [s, t] } return best }
+  use (s) { const to = s.to ? 0 : 1; for (const q of s.net && s.door ? s.door.nets : [s]) this.set(q, to) }
+  step (dt) { for (const s of this.busy) { s.t += Math.sign(s.to - s.t) * Math.min(Math.abs(s.to - s.t), dt / .8); const e = s.t * s.t * (3 - 2 * s.t), a = s.net ? .17 : Math.min(.5, .1 / s.len); this.E.setShade(s, a + (1 - a) * e); if (s.t === s.to) { this.busy.delete(s); this.E.shadowDirty = true } } return this.busy.size > 0 }
 }

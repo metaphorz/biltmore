@@ -76,6 +76,10 @@ Pages about the pictures: a click on a picture whose label shows opens a web pag
 
 Window blinds are placed with `b: 1`; the page finds them by that mark and lets a visitor roll them up and down.
 
+The net curtains behind the glass doors of the Winter Garden are marked `b: 2` or `b: 3` (which end they gather at). The page ties each to the glass door in its arch: opening the door draws them aside, a click from inside moves them alone. The fans in the corners of the arches stay. `tools/tests/nets.mjs` tests it.
+
+Rooms seen in windows from afar are small pictures (`win.bin`). In a doorway the visitor already counts as inside while the plane of that picture is still ahead, so it filled the view with a blur for a step. `scene` in `engine.js` now leaves out the picture of the room one stands in when the opening is within reach. `tools/tests/doorways.mjs` walks through all 18 openings to the outside and looks for such frames: 7 before, none now.
+
 Every packing writes a stamp to `data/v`. A page that is still open from an earlier build compares it before it uses a file, and asks to be reloaded instead of mixing two builds.
 
 Placed pieces are drawn from both sides, so one sheet is enough for a hanging or a petal. Where two sheets lie in the same place and face opposite ways, the one drawn last is seen, whichever way it faces; `pack.mjs` gives both the lighter shading of the two, otherwise the dark inner side shows.

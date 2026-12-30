@@ -45,7 +45,7 @@ export class House {
     for (const q of slots) if (!Array.isArray(q) || !Number.isInteger(q[0])) throw new Error('slot without a material: ' + JSON.stringify(q) + ' for ' + (L && L.key) + ' in ' + z.id) // it would silently turn into stone
     if (L.ns === undefined) { L.ns = 0; const g = L.g; for (let i = 0; i < g.nv; i++) if (g.M[i] >= 0xff00) L.ns = Math.max(L.ns, g.M[i] - 0xff00 + 1) }
     if (slots.length < L.ns) (this.bare ||= new Map()).set(L.key + ' in ' + z.id, slots.length + ' of ' + L.ns) // build.mjs lists these: a part without a colour of its own
-    z.inst.push({ h, m, slots, ...(o.b ? { b: 1 } : {}) }) /* b: a blind the visitor can roll up; its origin is its upper edge */
+    z.inst.push({ h, m, slots, ...(o.b ? { b: o.b } : {}) }) /* b 1: a blind the visitor can roll up; its origin is its upper edge. 2, 3: a net curtain that slides to its left, right end */
     for (const l of L.lights) z.lights.push({ ...l, p: M4.p(m, ...l.p), r: (l.r || .05) })
     if (L.foot && o.solid !== false) { const f = L.foot, c = [[f[0], f[1]], [f[2], f[1]], [f[2], f[3]], [f[0], f[3]]].map(([x, y]) => { const p = M4.p(m, x, 0, y); return [p[0], p[2]] }), y0 = M4.p(m, 0, L.low, 0)[1], y1 = M4.p(m, 0, L.tall, 0)[1]; z.block.push({ c, y0, y1 }) }
     return this
