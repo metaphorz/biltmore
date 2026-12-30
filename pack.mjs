@@ -1,5 +1,5 @@
 // pack.mjs : out/scene + out/bake + out/tex -> dist/data (compressed, grouped into packs)
-import { part } from './src/kit/planes.js'
+import { part, apart } from './src/kit/planes.js'
 import { SUN0, sunRooms, sunQ as sunQof } from './src/view/sun.js'
 import { titles } from './src/art/titles.mjs'
 import fs from 'fs'
@@ -17,7 +17,7 @@ if (ao) for (const { v0, nv, i0, ni } of man.libs) { const H = new Float64Array(
   for (let t = i0; t < i0 + ni; t += 3) { const a = H[X[t]], b = H[X[t + 1]], c = H[X[t + 2]], k = a + b + c + 7 * Math.max(a, b, c), o = seen.get(k); if (o === undefined) { seen.set(k, t); continue } const m = dir(t), n = dir(o); if (m[0] * n[0] + m[1] * n[1] + m[2] * n[2] >= 0) continue
     for (let i = t; i < t + 3; i++) for (let j = o; j < o + 3; j++) if (H[X[i]] === H[X[j]]) ao[v0 + X[i]] = ao[v0 + X[j]] = Math.max(ao[v0 + X[i]], ao[v0 + X[j]]) } }
 // surfaces that lie twice in one plane would flicker: the hidden one goes a hair back. After the light has been worked out, which this does not change
-{ let n = 0; const clear = m => m < MATS.length && /^(glassW|sheer|water)$/.test(MATS[m].name); for (const z of [...man.zones, ...man.libs]) if (!/^(far|land|trees)/.test(z.id || '')) n += part(P, X, z, z.ext ? .004 : .002, t => clear(M[z.v0 + X[t]])); console.log(n, 'triangles moved out of the plane of another') }
+{ let n = 0; const clear = m => m < MATS.length && /^(glassW|sheer|water)$/.test(MATS[m].name); for (const z of [...man.zones, ...man.libs]) if (!/^(far|land|trees)/.test(z.id || '')) n += part(P, X, z, z.ext ? .004 : .002, t => clear(M[z.v0 + X[t]])); n += apart(P, X, man.zones.filter(z => !/^(far|land|trees)/.test(z.id)), T => clear(M[T.L.v0 + X[T.t]])); console.log(n, 'triangles moved out of the plane of another') }
 fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true })
 const STAMP = Date.now().toString(36); fs.writeFileSync(D + 'v', STAMP) // which build the files belong to: a page that is still open from before must not mix the two
 const half = h => { const s = h & 0x8000 ? -1 : 1, e = h >> 10 & 31, m = h & 1023; return e === 0 ? s * m * 2 ** -24 : e === 31 ? s * 65504 : s * (1 + m / 1024) * 2 ** (e - 15) }, HT = new Float32Array(65536); for (let i = 0; i < 65536; i++) HT[i] = half(i)
