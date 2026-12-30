@@ -66,6 +66,7 @@ After a change, `zsh tools/film/refresh.sh "" 384` lights only the rooms that ne
 | E, Q | fly up, down |
 | C | crouch, and stand up again |
 | F or a click | open a door, move a window blind |
+| a click on a picture whose label shows | a page about it: Wikipedia, or the museum that keeps it |
 | N, or the slider | evening and back; the slider sets any time of day |
 | P, V, U | photo, start and stop a film, hide the controls |
 | M, I, H | rooms, about this room, help |

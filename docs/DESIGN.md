@@ -72,6 +72,8 @@ Winter evening: after sunset the front looks as in the photograph on Biltmore's 
 
 A zone with `when: 1` is drawn only in the evening, one with `when: -1` only by day. The avenue trees (`src/kit/avenue.js`) are grown branch by branch, with their wood and their leaves in separate zones, so they stand bare in the evening and green by day. The light program leaves out zones with `when: 1`.
 
+Pages about the pictures: a click on a picture whose label shows opens a web page in a window of its own (`read` in `main.js`). Coming back, the first click on that same picture takes hold of the view instead. `src/art/pages.mjs` has one address for each of the 304 works: a Wikipedia article where one is about this very work or the painting a print was made after (19), otherwise the page of the museum that keeps it (264), for Biltmore's own works Biltmore's page opened at the passage about them (14), otherwise the file on Wikimedia Commons (7). Pages about a whole series, an artist or the house are not used. The packer writes the addresses into the titles, so a new one needs `pack.mjs`, no new light. `node tools/artpages.mjs` asks every address; `tools/tests/art.mjs` tests the clicks.
+
 Window blinds are placed with `b: 1`; the page finds them by that mark and lets a visitor roll them up and down.
 
 Every packing writes a stamp to `data/v`. A page that is still open from an earlier build compares it before it uses a file, and asks to be reloaded instead of mixing two builds.

@@ -37,6 +37,8 @@ canvas#c:focus-visible{outline:none}
 #art{padding:8px 14px;border-radius:6px;background:var(--panel);text-align:center;font-size:.95rem}
 #art b{display:block;font-weight:600}
 #art span{color:var(--dim)}
+#art #more{display:block;margin:4px auto 0;padding:4px 6px;min-height:0;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:3px}
+#art #more[hidden]{display:none}
 #act kbd{margin-right:10px}
 kbd{display:inline-block;min-width:1.6em;padding:0 .4em;border:1px solid var(--line);border-radius:4px;text-align:center;font:600 .9em/1.5 var(--sans)}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,250,240,.75);box-shadow:0 0 3px rgba(0,0,0,.6)}
@@ -53,7 +55,7 @@ kbd{display:inline-block;min-width:1.6em;padding:0 .4em;border:1px solid var(--l
 h1{margin:0 0 6px;font:600 clamp(2.1rem,6vw,3.4rem)/1.05 var(--serif);text-wrap:balance}
 #start p{margin:0 0 14px;max-width:38rem}
 #start p.small{margin-bottom:8px}
-.small a{color:inherit;text-underline-offset:.18em}
+.small a,#ct a{color:inherit;text-underline-offset:.18em}
 .links{display:inline-block;white-space:nowrap}
 .links a{display:inline-block;padding:4px 0;margin-right:12px}
 .small a:hover{color:var(--stone)}
@@ -103,7 +105,7 @@ body:not(.coarse) .touch{display:none!important}
   <div id="dot" hidden></div>
   <nav id="bar" aria-label="House"><button id="bRooms">Rooms</button><label id="clock" title="Time of day"><input id="time" type="range" min="0" max="1439" step="1" value="543" aria-label="Time of day"><output id="now" for="time">09:03</output></label><button id="bPhoto">Photo</button><button id="bRec">Record</button><button id="bHide">Hide</button><button id="bHelp">Help</button></nav>
   <div id="where" aria-live="polite"><b id="room"></b><span id="floor"></span><br><button id="bAbout" hidden>About this room</button></div>
-  <div id="mid"><div id="art" hidden><b></b><span></span></div><button id="act" hidden></button></div>
+  <div id="mid"><div id="art" hidden><b></b><span></span><button id="more" hidden></button></div><button id="act" hidden></button></div>
   <div id="stick" class="touch" aria-hidden="true"><i></i></div>
   <div id="lift" class="touch"><button id="bUp">Up</button><button id="bDown">Down</button><button id="bLow" aria-pressed="false">Crouch</button></div>
 </div>
@@ -123,7 +125,7 @@ body:not(.coarse) .touch{display:none!important}
 <div class="sheet" id="help" role="dialog" aria-modal="true" aria-labelledby="hh" hidden><div class="box"><header><h2 id="hh">Getting around</h2><button data-close>Close</button></header><div class="text">
   <dl class="fine"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Arrow up and down work too.</dd><dt>Mouse</dt><dd>Look around. Click the picture to take hold of the mouse, press Esc to let go. While the mouse is free you can drag to look, as far round as you like.</dd><dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Fly: up and down. W A S D move you through the air, and going down to a floor ends the flight.</dd><dt><kbd>C</kbd></dt><dd>Crouch, and stand up again</dd><dt><kbd>R</kbd></dt><dd>Turn round to face the other way</dd><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Turn left or right</dd><dt><kbd>Shift</kbd></dt><dd>Hurry</dd><dt><kbd>F</kbd></dt><dd>Open or close a door, also the hidden ones; roll a window blind up or down. A click does the same.</dd><dt><kbd>M</kbd></dt><dd>Rooms and floor plans</dd><dt><kbd>N</kbd></dt><dd>Evening, and back to the morning. The slider sets any time of day.</dd><dt><kbd>P</kbd></dt><dd>Save a photo without the controls</dd><dt><kbd>V</kbd></dt><dd>Start and stop recording a film, also without the controls</dd><dt><kbd>U</kbd></dt><dd>Hide or show the controls</dd></dl>
   <dl class="touch"><dt>Drag</dt><dd>Look around</dd><dt>Tap the floor</dt><dd>Walk there</dd><dt>Round pad</dt><dd>Walk; push it to the edge to hurry</dd><dt>Tap a door</dt><dd>Open or close it, also the hidden ones</dd><dt>Tap a blind</dt><dd>Roll it up or down</dd><dt>Up, Down</dt><dd>Fly</dd></dl>
-  <p>Look straight at a picture to read what it is.</p>
+  <p>Look straight at a picture to read what it is. Click or tap it and a page about it opens in a window of its own: Wikipedia, or the museum that keeps it.</p>
   <p>Sun, sky and shadows follow the time you set, for a day in late March. The softer light inside the rooms was worked out for the morning and only changes its strength and colour.</p>
   <p class="small" id="credits">Pictures on the walls show works in the public domain. The heights of the ground and the house come from public USGS laser scans. Paths and roads © OpenStreetMap contributors (ODbL). Rooms the public never sees are furnished by guess from the period.</p>
 </div></div></div>

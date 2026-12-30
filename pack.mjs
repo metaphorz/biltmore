@@ -1,6 +1,7 @@
 // pack.mjs : out/scene + out/bake + out/tex -> dist/data (compressed, grouped into packs)
 import { part, apart } from './src/kit/planes.js'
 import { SUN0, sunRooms, sunQ as sunQof } from './src/view/sun.js'
+import { pages } from './src/art/pages.mjs'
 import { titles } from './src/art/titles.mjs'
 import fs from 'fs'
 import { calm } from './tools/calm.mjs'
@@ -40,7 +41,7 @@ function mesh (g, lib, bake) {
   const raw = w.done(); tot += raw.length; return { bin: zlib.deflateRawSync(raw, { level: 9 }), draws: draws.map(d => { const k = Math.floor(d.k / 4096); return { i: d.i, n: d.n, k: k === 0 || k > 2e6 ? 0 : k === 1e6 ? 2 : 1, p: k > 0 && k < 1e6 ? k - 1 : undefined, j: k > 2e6 ? k - 2e6 : undefined, b: d.b.map(v => +v.toFixed(2)) } }), nv: n, ni }
 }
 function bake (z) { const f = B + z.id + '.bin'; if (!fs.existsSync(f)) return null; const b = fs.readFileSync(f), h = new Int32Array(b.buffer.slice(b.byteOffset, b.byteOffset + 32)), fl = new Float32Array(b.buffer.slice(b.byteOffset + 32, b.byteOffset + 64)), u = new Uint16Array(b.buffer.slice(b.byteOffset + 64, b.byteOffset + b.length)); const [, w, hh, nv, nx, ny, nz] = h; if (nv !== z.nv || w !== z.lw || hh !== z.lh) { console.log('stale bake', z.id); return null } const a = w * hh * 6, c = nv * 6; return { W: w, H: hh, lm: u.subarray(0, a), vl: u.subarray(a, a + c), pn: [nx, ny, nz], pb: [...fl.slice(0, 6)], pr: z.ext ? u.subarray(a + c, a + c + nx * ny * nz * 24) : calm(u.subarray(a + c), nx, ny, nz)[0] } }
-const TT = titles(); const meta = { mats: MATS.map(m => ({ c: lin(SCREEN.test(m.name) && FILM[m.name]?.[0] || m.col), l: 0, m: m.m, r: m.rough, k: m.metal, n: m.nrm, p: m.pat, v: m.pv, s: m.spec, h: m.sheen, t: m.trans || 0, e: m.emis || 0, name: m.name })), layers: JSON.parse(fs.readFileSync('out/tex/layers.json')), zones: [], libs: [], packs: [], doors: man.doors, jibs: man.jibs || [], pics: man.pics || [], links: man.links || [], walls: (man.walls || []).map(w => w.map(v => +v.toFixed(3))) }
+const TT = titles(); for (const [n, p] of Object.entries(pages())) TT[n] = [TT[n][0], TT[n][1] || '', p]; const meta = { mats: MATS.map(m => ({ c: lin(SCREEN.test(m.name) && FILM[m.name]?.[0] || m.col), l: 0, m: m.m, r: m.rough, k: m.metal, n: m.nrm, p: m.pat, v: m.pv, s: m.spec, h: m.sheen, t: m.trans || 0, e: m.emis || 0, name: m.name })), layers: JSON.parse(fs.readFileSync('out/tex/layers.json')), zones: [], libs: [], packs: [], doors: man.doors, jibs: man.jibs || [], pics: man.pics || [], links: man.links || [], walls: (man.walls || []).map(w => w.map(v => +v.toFixed(3))) }
 MATS.forEach((m, i) => { meta.mats[i].l = meta.layers.indexOf(m.layer); if (meta.mats[i].l < 0) throw new Error('no layer ' + m.layer) })
 // packs: libraries first (shared), then zones by neighbourhood
 man.doors = man.doors.filter(d => man.zones.some(z => z.id === d.zone)) // partial builds can leave a door without its room
