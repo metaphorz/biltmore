@@ -237,4 +237,8 @@ def('rustp', { layer: 'rustp', m: 2.62, col: 0xbcbcbc, avg: 0x99967d, rough: .5,
 def('leafW', { layer: 'wist', m: 1, col: 0x506134, rough: .7, spec: .25, trans: .4, cut: .73, pat: [-1, 1, 1, 0], avg: 0x49592e })                    // wisteria: twigs with feathered leaves (ext 041). cut: how much light passes one card, for the light rays
 def('marbleT', { layer: 'tenn', m: .9, col: 0x9a857c, rough: .2, nrm: .1 })                                                 // washstands by the pool: grey-pink marble with dark level seams (int 164, 165)
 def('ribbed', { layer: 'ribc', m: .25, col: 0xffffff, rough: 1, nrm: 1, sheen: .25 })     // ribbed cloth of the stairs and passages (int 318), ribs along v
+def('chipd', { layer: 'chipd', m: .78, col: 0xbcbcbc, avg: 0xb9bc9b, rough: .75, nrm: .25 })                  // Chippendale Room: paper
+def('chipc', { layer: 'chipd', m: .46, col: 0xc4c4bc, avg: 0xbdbf9f, rough: .7, nrm: .3, sheen: .3 })       // the same drawing, smaller: hangings and seats
+def('sewp', { layer: 'sewp', m: .62, col: 0xffffff, rough: .8, nrm: .15 })                                  // sewing room
+def('hkp', { layer: 'hkp', m: .56, col: 0xffffff, rough: .8, nrm: .15 })                                    // housekeeper's room on the fourth floor
 export const lin = h => [16, 8, 0].map(s => { const c = (h >> s & 255) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 })

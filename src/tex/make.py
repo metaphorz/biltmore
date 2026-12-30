@@ -433,6 +433,54 @@ def t_louis(): # Louis XV Room: burgundy cut velvet on cream silk
     m=big_mask(); g=np.sin(W*150*TAU)*.04; save('louis',mix(np.ones((N,N,3))*hexc(0xd8c79c)*(1+g[...,None]),hexc(0x4e1220)*(1+.12*noise(303,.7,lo=50)[...,None]),blur(m,.5)),relief(m,4)+m*noise(304,.4,lo=60)*.07,2.0,.5+.32*m,mean=None)
 def t_damf(): # Damask Room: the same drawing, tone in tone
     m=big_mask(); w=np.sin((U*150)*TAU)*.5+.5; w2=np.sin((W*150)*TAU)*.5+.5; save('damf',.80+.46*blur(m,.6)+.03*noise(305,1.5),relief(m,5)*.5+m*w2*.12+(1-m)*w*.12,1.4,np.clip(.64-.26*m,0,1))
+def t_chipd(): # Chippendale Room: large cream scrolls of leaves, closely set, green only in the gaps between them (films of 1988-95). Mirrored, with half drop
+    n=N*3; im=Image.new('L',(n,n),0); d=ImageDraw.Draw(im); r=rs(327)
+    def discs(L,grow,v): # L: x, y, r in units of the tile; wraps round and is mirrored
+        for x,y,q in L:
+            q=(q+grow)*n
+            if q<=0: continue
+            for sx in (1,-1):
+                for ox,oy in ((0,0),(.5,.5)):
+                    cx=((.5+sx*(x-.5)+ox)%1)*n; cy=((y+oy)%1)*n
+                    for i in (-n,0,n):
+                        for j in (-n,0,n):
+                            if -q<cx+i<n+q and -q<cy+j<n+q: d.ellipse((cx+i-q,cy+j-q,cx+i+q,cy+j+q),fill=v)
+    def scroll(x,y,a,R,turn,w,lobes=7): # a leaf rolled up at its end: stem first, round lobes on the outer side
+        T=np.linspace(0,1,70); th=a+turn*T**1.25*4.6; st=R*(1-.80*T)*.075; px=x+np.cumsum(np.cos(th)*st); py=y+np.cumsum(np.sin(th)*st); wd=w*(.35+.95*np.sin(math.pi*np.clip(T*1.06,0,1))**.8)
+        L=[(p,q,k) for p,q,k in zip(px,py,wd)]; s=-np.sign(turn); LB=[]
+        for i in range(lobes): k=int(8+i*52/lobes); nx,ny=-math.sin(th[k])*s,math.cos(th[k])*s; LB+=[(px[k]+nx*wd[k]*(.7+.22*m)+math.cos(th[k])*wd[k]*.16*m,py[k]+ny*wd[k]*(.7+.22*m)+math.sin(th[k])*wd[k]*.16*m,wd[k]*(.52-.07*m)) for m in range(4)]
+        discs(L+LB,.0065,0); discs(L+LB,0,255); discs([(p,q,.0030) for p,q in zip(px[4:56],py[4:56])],0,0)
+    G=[(.50,.42,-1.9,.30,-1,.034),(.50,.30,-2.6,.22,1,.028),(.33,.55,2.4,.26,-1,.032),(.12,.16,.4,.24,1,.030),(.40,.05,3.3,.24,1,.030),(.22,.36,2.9,.20,1,.026),(.30,.80,-.6,.18,-1,.024)]
+    for q in G: scroll(*q)
+    for x,y,q in ((.5,.12,.040),(.5,.47,.030)): # palmettes on the axis
+        for a in (-1.15,-.75,-.36,0): L=[(x+math.sin(a)*q*t*2.1,y-math.cos(a)*q*t*2.1,q*(.16+.24*t)) for t in np.linspace(.2,1,9)]; discs(L,.005,0); discs(L,0,255)
+        discs([(x,y,q*.5)],.005,0); discs([(x,y,q*.5)],0,255)
+    m=blur(np.asarray(im.resize((N,N),Image.LANCZOS),dtype=np.float32)/255,.5); s=np.sin((U*150)*TAU)*.5+.5
+    save('chipd',mix(np.ones((N,N,3))*hexc(0x9ca68c),hexc(0xe6e2ce),m)*(1+.05*(s-.5)+.03*noise(321,1.4))[...,None],relief(m,4)*.4,1.0,.62-.14*m,mean=None)
+def _paper(name,base,draw,wash=.03,seed=340): # small repeating drawing on a plain ground: draw(d,n,at) paints in sRGB on a picture twice as large as the tile, at() repeats round the edges
+    n=N*2; im=Image.new('RGB',(n,n),base); d=ImageDraw.Draw(im); draw(d,n); c=np.asarray(im.resize((N,N),Image.LANCZOS),dtype=np.float32)/255; c=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
+    save(name,c*(1+wash*noise(seed,1.4))[...,None],None,1.0,.75,mean=None)
+def t_sewp(): # sewing room: pale trefoils in close rows on olive brown (film of 2019)
+    def dr(d,n):
+        k=6; e=n/k
+        for i in range(-1,k+1):
+            for j in range(-1,2*k+1):
+                x=(i+.5*(j%2)+.25)*e; y=(j+.5)*e/2*1.0; q=e*.105
+                for a in (-math.pi/2,math.pi*.12,math.pi*.88): d.ellipse((x+1.25*q*math.cos(a)-q,y+1.25*q*math.sin(a)-q,x+1.25*q*math.cos(a)+q,y+1.25*q*math.sin(a)+q),fill=(214,202,164))
+                d.line((x,y,x,y+2.5*q),fill=(214,202,164),width=max(2,int(q*.45)))
+    _paper('sewp',(132,122,88),dr)
+def t_hkp(): # housekeeper's room, fourth floor: small nosegays in pale ovals on old rose
+    def dr(d,n):
+        k=3; e=n/k
+        for i in range(-1,k+1):
+            for j in range(-1,2*k+1):
+                x=(i+.5*(j%2)+.25)*e; y=(j+.5)*e/2; w=e*.13; h=e*.19
+                for t in np.linspace(0,TAU,26)[:-1]: X0=x+w*math.cos(t); Y0=y+h*math.sin(t); d.ellipse((X0-3,Y0-3,X0+3,Y0+3),fill=(178,140,122))
+                d.ellipse((x-w*.86,y-h*.88,x+w*.86,y+h*.88),fill=(208,178,164))
+                for a in np.linspace(.4,2.7,6): d.line((x,y+h*.1,x+w*.62*math.cos(a),y+h*.1+h*.55*math.sin(a)),fill=(112,118,84),width=4)
+                for u,v,q,c in ((-.3,-.25,.16,(178,72,70)),(.28,-.3,.15,(196,96,84)),(0,-.02,.2,(170,58,62)),(0,-.52,.12,(214,140,96))): d.ellipse((x+u*w-q*w*1.3,y+v*h-q*w*1.3,x+u*w+q*w*1.3,y+v*h+q*w*1.3),fill=c)
+                x2=x+e*.5; d.ellipse((x2-5,y-5,x2+5,y+5),fill=(176,110,98))
+    _paper('hkp',(203,170,158),dr,seed=341)
 def t_clwp(): # Claude Room: outlined foliage on blue
     r=rs(311); m=np.zeros((N,N))
     def ol(P,w=.0042): d.line(P+P[:1],w)
@@ -564,7 +612,7 @@ def t_crst(): # two panels of the copper ridge crest (ext 063, 201): the initial
         ln([(x+a,b) for a,b in bez((-.25,.60),(-.12,.565),(.12,.565),(.25,.60),20)],.011); d.poly(leaf(x,.585,-math.pi/2,.05,.03,3))
     yy=np.linspace(0,1,N)[:,None]; d.save('crst',.017,.008,.46,720,lambda:1-.50*(1-ss(.10,.24,yy+.045*noise(721,1.6,3,1)))-.22*(1-ss(.0,.12,1-yy+.03*noise(722,1.5))))
 # ---------- all
-ALL=['plain','stone','rock','rubble','marble','marbleB','marbleR','oak','walnut','plaster','worn','patina','slate','weave','velvet','leather','damask','damaskB','cutvel','needle','toile','chintz','vine','wpaper','stripe','china','books','leaf','leafc','conic','grass','gravel','cane','wicker','egg','acan','bead','guil','carv','strapw','trac','linen','swag','verd','sten','stamp','scut','smoke','gleaf','mvel','louis','damf','clwp','geo','stove','globe','nero','fleur','knot','arab','crst','paisley','sprig','bark', 'treeb', 'bfceil','lawn','libw','dragon','bilceil','clvel','rosedam','crewel','golddam','crimdam','tyrpap','fandam','louisb','persfl','breche','palam','spray','fernt','gunred','ging','overs','wchk','tins','rustp','wist','tenn','ribc']
+ALL=['plain','stone','rock','rubble','marble','marbleB','marbleR','oak','walnut','plaster','worn','patina','slate','weave','velvet','leather','damask','damaskB','cutvel','needle','toile','chintz','vine','wpaper','stripe','china','books','leaf','leafc','conic','grass','gravel','cane','wicker','egg','acan','bead','guil','carv','strapw','trac','linen','swag','verd','sten','stamp','scut','smoke','gleaf','mvel','louis','damf','chipd','sewp','hkp','clwp','geo','stove','globe','nero','fleur','knot','arab','crst','paisley','sprig','bark', 'treeb', 'bfceil','lawn','libw','dragon','bilceil','clvel','rosedam','crewel','golddam','crimdam','tyrpap','fandam','louisb','persfl','breche','palam','spray','fernt','gunred','ging','overs','wchk','tins','rustp','wist','tenn','ribc']
 def t_globe(): # terrestrial globe: engraved coasts under old varnish; the whole tile is the whole earth, north at the top
     from world import LAND, WATER
     K=3; w,h=N*2*K,N*K; im=Image.new('RGB',(w,h),(196,152,72)); d=ImageDraw.Draw(im); P=lambda q:[((x+180)/360*w,(90-y)/180*h) for x,y in q]; r=rs(909); pal=[(168,160,84),(206,170,86),(150,150,92),(196,148,80),(182,166,100)]

@@ -46,7 +46,7 @@ export default {
   nook: 'The end of the Billiard Room, behind two oak columns.',
   bhall: 'Unmarried men who came to stay had a wing of their own here, close to the Billiard Room and the stables.',
   banqcorr: 'The food went this way from the kitchens to the elevator and the service stair, below the Banquet Hall.',
-  pantry: 'Dishes from the kitchens below were made ready here before they went in to the Banquet Hall.',
+  pantry: 'Dishes from the kitchens below were made ready here before they went in to the Banquet Hall. China and glass stand behind doors on two levels, the upper one reached from an iron gallery.',
   office: 'The old plan marks this room beside the stable court as the office.'
 }
 // the same words for rooms of one kind
@@ -57,5 +57,5 @@ export const BY = {
   'Porte-cochere Chamber': 'A bedroom of the Bachelors’ Wing, over the carriage porch.'
 }
 // rooms without a photograph to go by: only their outline, doors and windows are known
-export const GUESS = new Set(['Servant\'s Room', 'Maid\'s Room', 'Chamber', 'Porte-cochere Chamber', 'Den', 'Butler\'s Pantry', 'Silver storeroom', 'Housekeeper\'s room', 'Walnut Room', 'Balcony Room', 'Front tower room', 'South Tower Room', 'North Tower Room', 'Courtyard Room', 'Madonna Room', 'Gainsborough Room', 'Hoppner Room', 'Raphael Room', 'Earlom Room', 'Sheraton Room', 'Chippendale Room', 'Old English Room', 'Attic storeroom', 'Trunk room', 'Workroom', 'Servant\'s Bedroom', 'Safe', 'Boiler Room', 'Dynamo Room', 'Plant room', 'Wine Cellar', 'Plant Storage Room', 'Brown Laundry', 'Folding Room', 'Ironing Room'])
+export const GUESS = new Set(['Servant\'s Room', 'Maid\'s Room', 'Chamber', 'Porte-cochere Chamber', 'Den', 'Silver storeroom', 'Housekeeper\'s room', 'Walnut Room', 'Balcony Room', 'Front tower room', 'South Tower Room', 'North Tower Room', 'Courtyard Room', 'Madonna Room', 'Gainsborough Room', 'Hoppner Room', 'Raphael Room', 'Earlom Room', 'Old English Room', 'Attic storeroom', 'Trunk room', 'Workroom', 'Servant\'s Bedroom', 'Safe', 'Boiler Room', 'Plant room', 'Wine Cellar', 'Plant Storage Room', 'Folding Room', 'Ironing Room'])
 export const GUESSED = 'No photograph of this room was at hand. Its outline, doors and windows follow the old floor plans; the furniture is a guess from the period.'
