@@ -16,6 +16,8 @@ export default async ({ ev, shot, log, wait, click, send }) => {
   await ev(`block=true;1`); await wait(300); await aim(near); await wait(800); await click('#more'); await wait(300); ok('a blocked window is reported', await ev(`!document.getElementById('toast').hidden&&/blocked/.test(document.getElementById('toast').textContent)`)); await shot('3_blocked'); await ev(`block=false;1`)
   // plain floor or wall: nothing opens
   const k = await n(); await ev(`House.player.pitch=-1.4;1`); await wait(7000); await press(...mid); await press(...mid); ok('a click on the floor opens nothing', await n() === k)
-  ok('every named picture has an address', await ev(`Object.values(House.engine.M.titles).every(t=>/^https:/.test(t[2]))`), await ev(`Object.keys(House.engine.M.titles).length`))
+  ok('every named picture has an address', await ev(`Object.values(House.engine.M.titles).every(t=>/^(https:|art\\/)/.test(t[2]))`), await ev(`Object.keys(House.engine.M.titles).length`))
+  // the pages of our own: all there, with their pictures
+  ok('our own pages answer', await ev(`(async()=>{const U=Object.values(House.engine.M.titles).map(t=>t[2]).filter(u=>u.startsWith('art/'));let n=0;for(const u of U)for(const v of [u,u.replace('.html','.webp')]){const r=await fetch(House.engine.base+v);if(r.ok)n++}return U.length>50&&n===U.length*2})()`))
   log(bad.length ? 'NOT GOOD: ' + bad.join(', ') : 'all good')
 }

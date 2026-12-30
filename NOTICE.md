@@ -24,6 +24,10 @@ The other pictures of real works in `src/art` are CC0 or in the public domain, m
 
 The paths, roads, flower beds and garden walls in `src/plan/land.json` are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). The heights come from the 3D Elevation Program of the U.S. Geological Survey and are in the public domain.
 
+## Catalogue data
+
+The pages about works in the Art Institute of Chicago use the museum's [open data](https://www.artic.edu/open-access) (`src/art/aic.json`): facts under CC0, descriptions by the museum under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Bark
 
 The bark of the avenue trees (`src/tex/data/bark_maple.jpg`, `bark_maple_h.png`) is reduced from [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark) by Charlotte Baglioni, Poly Haven, [CC0](https://polyhaven.com/license).
