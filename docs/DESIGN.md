@@ -68,6 +68,10 @@ Two surfaces in the same plane that face the same way flicker when the eye moves
 
 Time of day: `src/view/sun.js` gives the direction and colours for every minute of a day in late March. 9:03 is the baked morning, unchanged. For other hours the page moves the direct sun and its shadows and works out again which openings it comes through (`sunRooms`, also used by the packer). The bounced light in the rooms was baked for the one morning sun; it only changes in strength and colour.
 
+Winter evening: after sunset the front looks as in the photograph on Biltmore's own page at Christmas. `src/view/evening.js` holds the places and strengths: lamps on the front, one lamp at the foot of each of the 48 avenue trees, a lit fir with wound shrubs beyond the pool, and lanterns along the lawn. These lamps are worked out in the shader (`evening` in `shaders.js`), not baked; what they throw on the ground is one small map made in the page. `setEve` fades them in as the sun goes down. They cast no shadows. Strengths, spacing of the lanterns and the size of the fir were judged by eye.
+
+A zone with `when: 1` is drawn only in the evening, one with `when: -1` only by day. The avenue trees (`src/kit/avenue.js`) are grown branch by branch, with their wood and their leaves in separate zones, so they stand bare in the evening and green by day. The light program leaves out zones with `when: 1`.
+
 Window blinds are placed with `b: 1`; the page finds them by that mark and lets a visitor roll them up and down.
 
 Every packing writes a stamp to `data/v`. A page that is still open from an earlier build compares it before it uses a file, and asks to be reloaded instead of mixing two builds.

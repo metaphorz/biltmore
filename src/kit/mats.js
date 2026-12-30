@@ -241,4 +241,7 @@ def('chipd', { layer: 'chipd', m: .78, col: 0xbcbcbc, avg: 0xb9bc9b, rough: .75,
 def('chipc', { layer: 'chipd', m: .46, col: 0xc4c4bc, avg: 0xbdbf9f, rough: .7, nrm: .3, sheen: .3 })       // the same drawing, smaller: hangings and seats
 def('sewp', { layer: 'sewp', m: .62, col: 0xffffff, rough: .8, nrm: .15 })                                  // sewing room
 def('hkp', { layer: 'hkp', m: .56, col: 0xffffff, rough: .8, nrm: .15 })                                    // housekeeper's room on the fourth floor
+def('barkm', { layer: 'barkm', m: 1.1, col: 0x75685a, rough: .95, nrm: 1 })                                  // tulip trees of the avenues, CC0 scan
+def('candle', { layer: 'plain', col: 0xff8a3c, rough: 1, emis: 1.1 })                                    // paper bags with a candle in them
+def('bulb', { layer: 'plain', col: 0xffc45a, rough: 1, emis: 15 })                                        // small lamps on the winter evening's trees
 export const lin = h => [16, 8, 0].map(s => { const c = (h >> s & 255) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 })

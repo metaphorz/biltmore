@@ -4,7 +4,7 @@ import { M, MATS } from './mats.js'
 import * as A from './arch.js'
 import { X, Z, Face, Opening, inPoly } from './arch.js'
 
-export class Zone { constructor (id, o) { this.id = id; this.name = o.name || id; this.level = o.level; this.ext = !!o.ext; this.veg = !!o.veg; this.g = new Geo(); this.inst = []; this.lights = []; this.art = []; this.walk = []; this.solid = []; this.block = []; this.notes = []; this.spots = [] } }
+export class Zone { constructor (id, o) { this.id = id; this.name = o.name || id; this.level = o.level; this.ext = !!o.ext; this.veg = !!o.veg; this.when = o.when; this.lamps = o.lamps; this.g = new Geo(); this.inst = []; this.lights = []; this.art = []; this.walk = []; this.solid = []; this.block = []; this.notes = []; this.spots = [] } }
 
 const FINE = typeof process !== 'undefined' && !!process.env.FILM
 export class Lib {

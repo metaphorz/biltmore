@@ -24,6 +24,10 @@ The other pictures of real works in `src/art` are CC0 or in the public domain, m
 
 The paths, roads, flower beds and garden walls in `src/plan/land.json` are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). The heights come from the 3D Elevation Program of the U.S. Geological Survey and are in the public domain.
 
+## Bark
+
+The bark of the avenue trees (`src/tex/data/bark_maple.jpg`, `bark_maple_h.png`) is reduced from [Trident Maple Bark](https://polyhaven.com/a/trident_maple_bark) by Charlotte Baglioni, Poly Haven, [CC0](https://polyhaven.com/license).
+
 ## Letters
 
 The outlines of the carved inscriptions in `src/art/letters.json` come from the free [STIX fonts](https://www.stixfonts.org/).

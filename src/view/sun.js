@@ -7,10 +7,10 @@ export function sunAt (min) { if (min === DAWN) return SUN0; const h = (min - 72
 const NIGHT = [.011, .017, .034], cl = v => Math.max(0, Math.min(1, v)), sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v) }
 // colours of a time: kd daylight (sky and what it throws back), kl lamps, night (stars and moon), sun direction, st its own tint
 export function light (min) {
-  if (min === DAWN) return { kd: [1, 1, 1], kl: 1, night: 0, sun: SUN0, st: [1, 1, 1] }
-  const s = sunAt(min), e = Math.asin(s[1]) * 180 / Math.PI, f = Math.sqrt(cl((e + 9) / 17)), w = Math.exp(-(((e - 1) / 7) ** 2)); if (e < -7) return { kd: NIGHT, kl: 1.15, night: 1, sun: SUN0, st: [1, 1, 1] } /* the moon stands where the morning sun does */
+  if (min === DAWN) return { kd: [1, 1, 1], kl: 1, night: 0, eve: 0, sun: SUN0, st: [1, 1, 1] }
+  const s = sunAt(min), e = Math.asin(s[1]) * 180 / Math.PI, f = Math.sqrt(cl((e + 9) / 17)), w = Math.exp(-(((e - 1) / 7) ** 2)); const eve = sm(1.5, -3.5, e); /* the lamps before the house come on at sunset */ if (e < -7) return { kd: NIGHT, kl: 1.15, night: 1, eve, sun: SUN0, st: [1, 1, 1] } /* the moon stands where the morning sun does */
   const warm = [1 + .22 * w, 1 - .04 * w, 1 - .2 * w], kd = NIGHT.map((n, i) => Math.exp(Math.log(n) * (1 - f)) * warm[i]), k = sm(-.5, 5, e), h = sm(0, 26, e), a = Math.max(s[1], .02), l = Math.hypot(s[0], a, s[2])
-  return { kd, kl: 1.15 - .15 * f, night: 0, sun: s[1] < .02 ? [s[0] / l, a / l, s[2] / l] : s, st: [1, .52 + .48 * h, .22 + .78 * h].map((v, i) => v * k * Math.min(1.6, .75 / Math.max(.2, kd[i]) * (.35 + .65 * h) + h * .25)) }
+  return { kd, kl: 1.15 - .15 * f, night: 0, eve, sun: s[1] < .02 ? [s[0] / l, a / l, s[2] / l] : s, st: [1, .52 + .48 * h, .22 + .78 * h].map((v, i) => v * k * Math.min(1.6, .75 / Math.max(.2, kd[i]) * (.35 + .65 * h) + h * .25)) }
 }
 const sb = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 // rooms that direct sun can reach: rays from the sun through every window, followed from opening to opening. Returns room -> openings (null: all of it)

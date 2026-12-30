@@ -48,7 +48,7 @@ func addInst(_ geo: Int, _ m: [Float], _ sl: [[Int]], _ zn: Int) { let ex = zn >
 let I12: [Float] = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
 func slots(_ a: Any?) -> [[Int]] { (a as? [[NSNumber]])?.map { $0.map { $0.intValue } } ?? [] }
 let zix = Dictionary(uniqueKeysWithValues: zones.enumerated().map { ($1["id"] as! String, $0) })
-for (k, z) in zones.enumerated() { addInst(k, I12, [], k); for i in z["inst"] as! [[String: Any]] { addInst(zones.count + int(i["h"]), (i["m"] as! [NSNumber]).map { $0.floatValue }, slots(i["s"]), k) } }
+for (k, z) in zones.enumerated() where (z["when"] as? Int ?? 0) <= 0 /* what stands there on winter evenings only throws no shade by day */ { addInst(k, I12, [], k); for i in z["inst"] as! [[String: Any]] { addInst(zones.count + int(i["h"]), (i["m"] as! [NSNumber]).map { $0.floatValue }, slots(i["s"]), k) } }
 func doorM(_ d: [String: Any], _ a: Float) -> [Float] { var m = (d["m"] as! [NSNumber]).map { $0.floatValue }; let c = cos(a), s = sin(a); let x = (0..<3).map { m[$0] * c + m[6 + $0] * s * 1 }, z = (0..<3).map { -m[$0] * s + m[6 + $0] * c }; for i in 0..<3 { m[i] = x[i]; m[6 + i] = z[i] }; return m }
 for (k, d) in doors.enumerated() { let m = doorM(d, Float(num(d["open"]) * num(d["max"])) * ((d["jib"] as? Bool ?? false) ? 0 : 1)), i0 = insts.count; addInst(zones.count + int(d["h"]), m, slots(d["slots"]), zix[d["zone"] as! String] ?? -1); doorInst[k] = i0..<insts.count }
 let bI = dev.makeBuffer(bytes: insts, length: insts.count * MemoryLayout<Inst>.stride, options: .storageModeShared)!, bD = dev.makeBuffer(bytes: descs, length: descs.count * MemoryLayout<MTLAccelerationStructureUserIDInstanceDescriptor>.stride, options: .storageModeShared)!
