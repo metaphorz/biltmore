@@ -5,7 +5,7 @@ The finished house is in \path{out/all/dist}. No rebuild is needed to see it:
 cd ~/code/visualization/biltmore
 python3 -m http.server 8000 --bind 127.0.0.1 -d out/all/dist
 \end{Verbatim}
-Then open \url{http://127.0.0.1:8000/}. \emph{Rooms} picks a room, \emph{Night} changes the light and \emph{Help} lists the controls. The author's public copy, without the changes below, is at \url{https://michaellomuscio.github.io/biltmore-house-model/}.
+Then open \url{http://127.0.0.1:8000/}. \emph{Rooms} picks a room, the slider sets the time of day, \emph{Photo} and \emph{Record} save a picture or a film without the controls, \emph{Hide} takes the controls away and \emph{Help} lists the keys: E and Q fly up and down, C crouches, F opens doors and moves blinds, R turns round. The author's public copy, without the changes below, is at \url{https://michaellomuscio.github.io/biltmore-house-model/}.
 
 \subsection{Rebuilding the house}
 \begin{Verbatim}[fontsize=\small]
@@ -18,6 +18,8 @@ zsh tools/app.sh all             # the page only: a second or two
 \end{Verbatim}
 After a change to \path{src/view} only the last line is needed.
 
+Rebuilding replaces the files under a page that is still open. Such a page now notices and shows \emph{Reload}. To keep visitors out of a half-written build altogether, build under another tag (\code{zsh tools/house.sh next 384}, \code{zsh tools/app.sh next}) and then exchange the two \path{dist} folders by renaming them.
+
 \subsection{Local changes}
 All are on the local branch \code{local-fixes-and-docs}, not on GitHub. \code{git diff main -- bake src} shows them.
 
@@ -26,7 +28,10 @@ All are on the local branch \code{local-fixes-and-docs}, not on GitHub. \code{gi
 \code{bake/film.swift} & one expression split so that Swift 6.2.1 compiles it \\
 \code{src/view/shaders.js} & \code{centroid} interpolation; the edge-smoothing shader \code{FAA} \\
 \code{src/view/engine.js} & runs that shader as the last pass; \code{House.engine.noAA = true} in the console turns it off \\
-\code{src/view/main.js} & resolution limits, recovery, and resizing before drawing \\
+\code{src/view/main.js} & resolution limits, recovery, and resizing before drawing; time slider, photo, film, hidden controls \\
+\code{src/view/player.js} & flying, crouching, window blinds \\
+\code{src/view/sun.js} & position and colour of the sun for every minute; the bounced light in the rooms stays that of 9:03 and is only tinted and dimmed \\
+\code{src/kit/planes.js} & moves surfaces apart that lie in one plane and would flicker \\
 \bottomrule
 \end{tabularx}
 

@@ -58,6 +58,20 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d out/all/dist     # then open htt
 
 After a change, `zsh tools/film/refresh.sh "" 384` lights only the rooms that need it.
 
+### Controls
+
+| Key | |
+|---|---|
+| W A S D or arrows, mouse | walk and look; Shift runs, R turns round |
+| E, Q | fly up, down |
+| C | crouch, and stand up again |
+| F or a click | open a door, move a window blind |
+| N, or the slider | evening and back; the slider sets any time of day |
+| P, V, U | photo, start and stop a film, hide the controls |
+| M, I, H | rooms, about this room, help |
+
+On a touch screen there are buttons for the same things.
+
 ### Test it
 
 ```sh
@@ -69,6 +83,8 @@ node tools/site.mjs all d8 && zsh tools/safari.sh out/test 390 844 phone        
 ```
 
 The first four need Google Chrome.
+
+`fly.mjs` (flying, crouching, blinds), `controls.mjs` (time, hide, photo, film) and `stale.mjs` (a page left open over a rebuild; it changes and restores one file of `DIST`) in `tools/tests` run the same way. `node --max-old-space-size=8000 tools/coplanar.mjs 40 30 fix` lists surfaces that lie twice in one plane.
 
 ### Put a copy on the web
 

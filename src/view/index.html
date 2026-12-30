@@ -19,7 +19,16 @@ canvas#c:focus-visible{outline:none}
 [hidden]{display:none!important}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
-#bar{position:absolute;top:var(--t);right:var(--r);display:flex;gap:8px}
+#bar{position:absolute;top:var(--t);right:var(--r);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - var(--l) - var(--r))}
+#clock{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);pointer-events:auto}
+#time{width:min(200px,38vw);accent-color:var(--copper);touch-action:none}
+#now{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.bare #hud{visibility:hidden}
+#bShow{position:fixed;top:var(--t);right:var(--r);opacity:.55}
+#bShow:hover,#bShow:focus-visible,.filming #bShow{opacity:1}
+.filming #bShow{border-color:#d9583f}
+.snap #bShow{visibility:hidden}
+#toast{position:fixed;left:50%;bottom:calc(var(--b) + 76px);transform:translateX(-50%);padding:8px 14px;border-radius:6px;background:var(--panel);max-width:90vw}
 #where{position:absolute;left:var(--l);bottom:var(--b);max-width:min(60vw,30rem);text-shadow:0 1px 6px rgba(0,0,0,.75)}
 #room{display:block;font:600 1.5rem/1.15 var(--serif)}
 #floor{font-size:.95rem;color:#e4dac6}
@@ -32,6 +41,9 @@ canvas#c:focus-visible{outline:none}
 kbd{display:inline-block;min-width:1.6em;padding:0 .4em;border:1px solid var(--line);border-radius:4px;text-align:center;font:600 .9em/1.5 var(--sans)}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(255,250,240,.75);box-shadow:0 0 3px rgba(0,0,0,.6)}
 #stick{position:absolute;left:var(--l);bottom:calc(var(--b) + 78px);width:112px;height:112px;border-radius:50%;border:1px solid rgba(239,231,214,.4);background:rgba(23,18,13,.28);pointer-events:auto;touch-action:none}
+#lift{position:absolute;right:var(--l);bottom:calc(var(--b) + 10px);display:flex;flex-direction:column;gap:8px;pointer-events:auto;touch-action:none}
+#stale{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9;padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:#17120d;color:#efe7d6;max-width:90vw}
+#stale[hidden]{display:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(239,231,214,.62)}
 #veil{position:fixed;inset:0;background:#0c0906;opacity:0;pointer-events:none;transition:opacity .28s}
 #veil.on{opacity:1}
@@ -80,7 +92,7 @@ body:not(.coarse) .touch{display:none!important}
 @media (max-height:520px){#start::before{background:linear-gradient(to right,rgba(18,13,9,.93),rgba(18,13,9,.78) 48%,rgba(18,13,9,.12))}}
 .coarse #where{top:var(--t);bottom:auto}
 .coarse #stick{bottom:calc(var(--b) + 10px)}
-@media (max-width:760px){.coarse #where{top:calc(var(--t) + 56px);max-width:70vw}}
+@media (max-width:760px){.coarse #where{top:calc(var(--t) + 108px);max-width:70vw}.coarse #mid{bottom:calc(var(--b) + 172px)}}
 @media (max-height:520px) and (pointer:coarse){#stick{width:96px;height:96px}#room{font-size:1.15rem}}
 @media (prefers-reduced-motion:reduce){#veil{transition:none}}
 </style>
@@ -89,12 +101,16 @@ body:not(.coarse) .touch{display:none!important}
 <canvas id="c" tabindex="0" aria-label="View inside the house. Use the arrow keys or W A S D to walk, or open the rooms list."></canvas>
 <div id="hud" hidden>
   <div id="dot" hidden></div>
-  <nav id="bar" aria-label="House"><button id="bRooms">Rooms</button><button id="bNight" aria-pressed="false">Night</button><button id="bHelp">Help</button></nav>
+  <nav id="bar" aria-label="House"><button id="bRooms">Rooms</button><label id="clock" title="Time of day"><input id="time" type="range" min="0" max="1439" step="1" value="543" aria-label="Time of day"><output id="now" for="time">09:03</output></label><button id="bPhoto">Photo</button><button id="bRec">Record</button><button id="bHide">Hide</button><button id="bHelp">Help</button></nav>
   <div id="where" aria-live="polite"><b id="room"></b><span id="floor"></span><br><button id="bAbout" hidden>About this room</button></div>
   <div id="mid"><div id="art" hidden><b></b><span></span></div><button id="act" hidden></button></div>
   <div id="stick" class="touch" aria-hidden="true"><i></i></div>
+  <div id="lift" class="touch"><button id="bUp">Up</button><button id="bDown">Down</button><button id="bLow" aria-pressed="false">Crouch</button></div>
 </div>
+<button id="bShow" hidden>Show</button>
+<div id="toast" role="status" hidden></div>
 <div id="veil"></div>
+<div id="stale" role="alert" hidden>The house was updated while you were in it. <button id="bAgain">Reload</button></div>
 <section id="start">
   <div>
     <h1>Biltmore House</h1>
@@ -105,9 +121,10 @@ body:not(.coarse) .touch{display:none!important}
 </section>
 <div class="sheet" id="rooms" role="dialog" aria-modal="true" aria-labelledby="rh" hidden><div class="box"><header><h2 id="rh">Rooms</h2><span><button id="swap">List</button> <button data-close>Close</button></span></header><div id="tabs" role="group" aria-label="Floor"></div><div id="cols"><div id="planbox"><canvas id="plan" aria-label="Floor plan. The same rooms are in the list."></canvas></div><div id="side"><input id="find" type="search" placeholder="Find a room" aria-label="Find a room" autocomplete="off" enterkeyhint="go"><div id="list"></div></div></div></div></div>
 <div class="sheet" id="help" role="dialog" aria-modal="true" aria-labelledby="hh" hidden><div class="box"><header><h2 id="hh">Getting around</h2><button data-close>Close</button></header><div class="text">
-  <dl class="fine"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Arrow up and down work too.</dd><dt>Mouse</dt><dd>Look around. Click the picture to take hold of the mouse, press Esc to let go. While the mouse is free you can drag to look, as far round as you like.</dd><dt><kbd>Q</kbd></dt><dd>Turn round to face the other way</dd><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Turn left or right</dd><dt><kbd>Shift</kbd></dt><dd>Hurry</dd><dt><kbd>E</kbd></dt><dd>Open or close a door, also the hidden ones</dd><dt><kbd>M</kbd></dt><dd>Rooms and floor plans</dd><dt><kbd>N</kbd></dt><dd>Day or night</dd></dl>
-  <dl class="touch"><dt>Drag</dt><dd>Look around</dd><dt>Tap the floor</dt><dd>Walk there</dd><dt>Round pad</dt><dd>Walk; push it to the edge to hurry</dd><dt>Tap a door</dt><dd>Open or close it, also the hidden ones</dd></dl>
+  <dl class="fine"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Arrow up and down work too.</dd><dt>Mouse</dt><dd>Look around. Click the picture to take hold of the mouse, press Esc to let go. While the mouse is free you can drag to look, as far round as you like.</dd><dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Fly: up and down. W A S D move you through the air, and going down to a floor ends the flight.</dd><dt><kbd>C</kbd></dt><dd>Crouch, and stand up again</dd><dt><kbd>R</kbd></dt><dd>Turn round to face the other way</dd><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Turn left or right</dd><dt><kbd>Shift</kbd></dt><dd>Hurry</dd><dt><kbd>F</kbd></dt><dd>Open or close a door, also the hidden ones; roll a window blind up or down. A click does the same.</dd><dt><kbd>M</kbd></dt><dd>Rooms and floor plans</dd><dt><kbd>N</kbd></dt><dd>Evening, and back to the morning. The slider sets any time of day.</dd><dt><kbd>P</kbd></dt><dd>Save a photo without the controls</dd><dt><kbd>V</kbd></dt><dd>Start and stop recording a film, also without the controls</dd><dt><kbd>U</kbd></dt><dd>Hide or show the controls</dd></dl>
+  <dl class="touch"><dt>Drag</dt><dd>Look around</dd><dt>Tap the floor</dt><dd>Walk there</dd><dt>Round pad</dt><dd>Walk; push it to the edge to hurry</dd><dt>Tap a door</dt><dd>Open or close it, also the hidden ones</dd><dt>Tap a blind</dt><dd>Roll it up or down</dd><dt>Up, Down</dt><dd>Fly</dd></dl>
   <p>Look straight at a picture to read what it is.</p>
+  <p>Sun, sky and shadows follow the time you set, for a day in late March. The softer light inside the rooms was worked out for the morning and only changes its strength and colour.</p>
   <p class="small" id="credits">Pictures on the walls show works in the public domain. The heights of the ground and the house come from public USGS laser scans. Paths and roads © OpenStreetMap contributors (ODbL). Rooms the public never sees are furnished by guess from the period.</p>
 </div></div></div>
 <div class="sheet" id="card" role="dialog" aria-modal="true" aria-labelledby="ch" hidden><div class="box"><header><h2 id="ch"></h2><button data-close>Close</button></header><div class="text" id="ct"></div></div></div>

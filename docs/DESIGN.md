@@ -64,6 +64,14 @@ Windows between two rooms: each side has the reveal and the casing of its own ro
 
 Coverings (a bedspread, a turned-down sheet, an apron) need the grid lines of what they lie on, or at least more distance than its waves are deep. Otherwise the lower layer shows through as a ragged patch. `node tools/cross.mjs` finds the places where two layers of a piece pass through each other at a flat angle; look at those between two different materials, cuts within one material are mostly joints. Net curtains hang 5 cm behind the face of the wall; where the bars of a window come that far forward, `shz` moves them before the wall and `shup` takes their top up behind the pelmet.
 
+Two surfaces in the same plane that face the same way flicker when the eye moves, because the depth buffer cannot order them. `part` in `src/kit/planes.js` finds them while packing and moves the one made first 2 mm back (4 mm outside). Exact duplicates stay: both get the same depth, so they do not flicker. `tools/coplanar.mjs` lists them.
+
+Time of day: `src/view/sun.js` gives the direction and colours for every minute of a day in late March. 9:03 is the baked morning, unchanged. For other hours the page moves the direct sun and its shadows and works out again which openings it comes through (`sunRooms`, also used by the packer). The bounced light in the rooms was baked for the one morning sun; it only changes in strength and colour.
+
+Window blinds are placed with `b: 1`; the page finds them by that mark and lets a visitor roll them up and down.
+
+Every packing writes a stamp to `data/v`. A page that is still open from an earlier build compares it before it uses a file, and asks to be reloaded instead of mixing two builds.
+
 Placed pieces are drawn from both sides, so one sheet is enough for a hanging or a petal. Where two sheets lie in the same place and face opposite ways, the one drawn last is seen, whichever way it faces; `pack.mjs` gives both the lighter shading of the two, otherwise the dark inner side shows.
 
 Light in small dark rooms: `lm` in a room's style is the number of points per meter in its light grid, `rays` multiplies the rays from each point. A nook that gets its light only through a doorway shows blotches with 384 rays; the closet beside the Model Room has `lm: 14, rays: 8`.

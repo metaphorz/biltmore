@@ -1,0 +1,4 @@
+// stale.mjs : the files on the server change while the page is open: the page says so and loads nothing of the new build. Changes DIST/data/v and puts it back
+import fs from 'fs'
+export default async ({ ev, log, wait, click, shot }) => { const f = (process.env.DIST || 'dist') + '/data/v', old = fs.readFileSync(f, 'utf8'); try { const until = async (x, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(x)) return true; await wait(150) } return false }
+  await until(`document.getElementById('enter')&&!document.getElementById('enter').hidden`); await click('#enter'); await wait(21000); const before = await ev(`document.getElementById('stale').hidden`); fs.writeFileSync(f, 'other'); await ev(`House.jump('wine');1`); await wait(4000); const after = await ev(`document.getElementById('stale').hidden`); await shot('stale'); log(before && !after ? 'all good' : 'NOT GOOD', before, after) } finally { fs.writeFileSync(f, old) } }

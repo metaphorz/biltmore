@@ -41,7 +41,7 @@ function niche (H, op) {
   { const P = [[-NA, 0], [NA, 0], [NB, -D1], [-NB, -D1]].map(w); A.plate(g, P, y, true, M.mapleR, { dens: 3, tint: 0xd8c8bc }) }
   // rail and skirting go round in one piece
   { const f = new A.Face({ id: r.id }, [[-NA - EDGE, 0], [-NA, 0], [-NB, -D1], [NB, -D1], [NA, 0], [NA + EDGE, 0]].map(w), { closed: false, y0: y, y1: y + 2 }); A.moulding(g, f, y, SKIRT, M.oakK, {}); A.moulding(g, f, y + R0, RAIL, M.oakK, {}) }
-  H.put(r.z, MD.slitSash(H, BL[op.id] || 2.03), F, [[M.oakK, 0xf0d8c8], [M.iron, WT], [M.blind, WT]], { solid: false })
+  H.put(r.z, MD.slitSash(H, BL[op.id] || 2.03), F, [[M.oakK, 0xf0d8c8], [M.iron, WT], [M.blind, WT]], { solid: false }); H.put(r.z, MD.slitBlind(H, BL[op.id] || 2.03), M4.mul(F, M4.t(0, 2.836, 0)), [[M.blind, WT]], { solid: false, b: 1 })
   const back = [[-NA, -.02], [NA, -.02], [NA, -.4], [-NA, -.4]].map(w); r.z.block.push({ c: back, y0: y, y1: y + T })
 }
 const BL = { tb1W: 2.30, tb2S: 2.06, tb2SW: 1.80, tb3N: 2.16, tb4S: 2.45 }
