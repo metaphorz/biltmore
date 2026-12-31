@@ -1,6 +1,7 @@
 // main.js : the walk. Puts engine, visitor, doors, plan and page together. window.House is the hook for whatever is built on top
 import { Engine } from './engine.js'
 import { Walk } from './walk.js'
+import { Near } from './near.js'
 import { Player, Doors, Shades, EYE } from './player.js'
 import { Plan, FLOORS, floorOf } from './plan.js'
 import { light as hour, DAWN } from './sun.js'
@@ -10,7 +11,7 @@ let cv = document.getElementById('c')
 const $ = id => document.getElementById(id), pause = ms => new Promise(r => setTimeout(r, ms)), coarse = matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)'), small = coarse && Math.min(screen.width, screen.height) < 600; document.body.classList.toggle('coarse', coarse)
 const store = { get () { try { return JSON.parse(localStorage.getItem('bh-walk') || 'null') } catch { return null } }, set (v) { try { localStorage.setItem('bh-walk', JSON.stringify(v)) } catch { } } }
 const say = t => { $('say').textContent = t }
-let E, W, P, D, S, cover = null, plan, on = false, clock = DAWN /* minutes after midnight */, rec = null, locked = false, noLock = coarse, last = 0, n = 0, idle = 0, busy = false, dprMax, scale = 1, times = [], slow = 0, near = null, artT = 0, artN = null, room = null, zoneId = null; const keys = new Set(), H = { on: new Map() }
+let E, W, N, P, D, S, cover = null, plan, on = false, clock = DAWN /* minutes after midnight */, rec = null, locked = false, noLock = coarse, last = 0, n = 0, idle = 0, busy = false, dprMax, scale = 1, times = [], slow = 0, near = null, artT = 0, artN = null, room = null, zoneId = null; const keys = new Set(), H = { on: new Map() }
 let lost = 0, thrift = 1, losses = [], booting = null
 const emit = (k, v) => (H.on.get(k) || []).forEach(f => part(() => f(v)))
 // one mistake must never stop the picture: every part of a frame runs on its own, each error is reported once
@@ -18,7 +19,7 @@ const told = new Set(), once = e => { const k = String(e && e.message || e); if 
 // longer work behind the veil; whatever happens, the visitor can go on afterwards
 const hold = async f => { if (busy) return; busy = true; try { await f() } catch (e) { once(e) } finally { busy = false; last = performance.now(); if (!lost) $('veil').classList.remove('on') } }, dark = async () => { $('veil').classList.add('on'); await pause(still.matches ? 0 : 280) }
 
-async function build (onp) { E = new Engine(cv, { low: small, half: coarse, samples: thrift < .5 ? 0 : small ? 2 : 4, workers: small ? 2 : 3, budget: (small ? 190e6 : coarse ? 380e6 : 900e6) * thrift, pics: (small ? 110e6 : coarse ? 240e6 : 600e6) * thrift, packKeep: small ? 12e6 : 0 }); const M = await E.load('data/', onp); W = new Walk(M.zones, M.walls); P = new Player(W, E); D = new Doors(E, W); S = new Shades(E, D); E.onStale = stale; plan = new Plan($('plan'), E, SPOTS.places); return M }
+async function build (onp) { E = new Engine(cv, { low: small, half: coarse, samples: thrift < .5 ? 0 : small ? 2 : 4, workers: small ? 2 : 3, budget: (small ? 190e6 : coarse ? 380e6 : 900e6) * thrift, pics: (small ? 110e6 : coarse ? 240e6 : 600e6) * thrift, packKeep: small ? 12e6 : 0 }); const M = await E.load('data/', onp); W = new Walk(M.zones, M.walls); N = new Near(E, W); P = new Player(W, E); D = new Doors(E, W); S = new Shades(E, D); E.onStale = stale; plan = new Plan($('plan'), E, SPOTS.places); return M }
 // after a failure: one button that starts the same thing again
 const retry = (text, f) => { const b = $('enter'); $('hud').hidden = true; $('start').hidden = $('load').hidden = false; $('track').hidden = $('back').hidden = true; say(text); b.textContent = 'Try again'; b.hidden = b.disabled = false; b.onclick = () => { b.hidden = true; b.textContent = 'Walk in'; $('track').hidden = false; say('Loading the house'); f() } }
 const NOGL = 'This browser cannot draw the house. It needs WebGL 2, which current versions of Safari, Chrome, Edge and Firefox have.'
@@ -57,7 +58,7 @@ const toggleLight = () => setTime(clock >= 1100 || clock < 340 ? DAWN : 1320)
 async function setTime (m) { if (busy) return face(clock); if (m === clock) return; await hold(async () => { await dark(); clock = m; light(); await ready(20000); E.shadowNow = E.shadowNow2 = true; for (let i = 0; i < 12; i++) { E.snap = true; E.render(0) } keep() }) }
 const keep = () => { const s = { p: [...(P.base /* in the air: where one last stood */ || [P.p.x, P.p.y, P.p.z]), P.yaw, P.pitch].map(v => +v.toFixed(3)), min: clock, name: room }; store.set(s); return s }
 // eye and room of the visitor
-function aim () { const p = P.p, z = p.f && E.byId.get(p.f.z), b = still.matches || P.air ? 0 : Math.sin(P.dist * 4.1) * .012 * Math.min(1, Math.hypot(P.vx, P.vz) / 2); E.eye = [p.x, P.eyeY + b, p.z]; E.yaw = P.yaw; E.pitch = P.pitch; E.cur = z && !z.ext ? z : null }
+function aim () { const p = P.p, z = p.f && E.byId.get(p.f.z), b = still.matches || P.air ? 0 : Math.sin(P.dist * 4.1) * .012 * Math.min(1, Math.hypot(P.vx, P.vz) / 2); E.eye = [p.x, P.eyeY + b, p.z]; E.yaw = P.yaw; E.pitch = P.pitch; E.cur = z && !z.ext ? z : null; E.nearK = E.cur ? 1 : Math.max(1, N.free(E.eye) * .35 / .12) }
 function size () { const w = innerWidth, h = innerHeight; dprMax = Math.min(devicePixelRatio || 1, small ? 1.6 : coarse ? 1.5 : 2); const k = Math.min(dprMax, Math.sqrt((small ? 1.1e6 : rec ? 3.6e6 : coarse ? 3.2e6 : 5e6) / (w * h))) * scale; E.resize((w * k | 0) & ~1, (h * k | 0) & ~1) /* even numbers: films need them */; E.fov = h > w ? 78 : 66 }
 
 function frame (t) {
@@ -170,5 +171,5 @@ function list () { const q = plain($('find').value), l = $('list'); l.replaceChi
 $('find').addEventListener('input', () => list()); $('find').addEventListener('keydown', e => { const b = $('list').querySelector('button'); if (!b || e.isComposing) return; if (e.key === 'Enter' && plain($('find').value)) { e.preventDefault(); b.click() } else if (e.key === 'ArrowDown') { e.preventDefault(); b.focus() } }); $('swap').onclick = () => { const l = $('cols').classList.toggle('list'); $('swap').textContent = l ? 'Plan' : 'List' }
 { const c = $('plan'); let d = null; c.addEventListener('pointerdown', e => { d = [e.clientX, e.clientY] }); c.addEventListener('click', e => { if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) return; const r = c.getBoundingClientRect(), h = plan.pick(e.clientX - r.left, e.clientY - r.top); if (!h) return; const s = h.room ? SPOTS.rooms[h.id] : h; if (s) jump(s) }); c.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = c.getBoundingClientRect(), h = plan.pick(e.clientX - r.left, e.clientY - r.top); if (h !== plan.hot) { plan.hot = h; plan.draw(plan.me); c.title = h ? h.name : '' } }) }
 
-for (const [k, f] of Object.entries({ engine: () => E, walk: () => W, player: () => P, doors: () => D, shades: () => S, room: () => E && E.cur })) Object.defineProperty(H, k, { get: f }); Object.assign(H, { spots: SPOTS, jump: id => { const s = SPOTS.rooms[id] || SPOTS.places.find(p => p.id === id); return s && jump(s) }, night: v => { clock = v ? 1320 : DAWN; light() }, listen: (k, f) => { (H.on.get(k) || H.on.set(k, []).get(k)).push(f) }, begin }); window.House = H
+for (const [k, f] of Object.entries({ engine: () => E, walk: () => W, player: () => P, doors: () => D, shades: () => S, near: () => N, room: () => E && E.cur })) Object.defineProperty(H, k, { get: f }); Object.assign(H, { spots: SPOTS, jump: id => { const s = SPOTS.rooms[id] || SPOTS.places.find(p => p.id === id); return s && jump(s) }, night: v => { clock = v ? 1320 : DAWN; light() }, listen: (k, f) => { (H.on.get(k) || H.on.set(k, []).get(k)).push(f) }, begin }); window.House = H
 const hot = window.claude && window.claude.hot; try { hot && hot.snapshot && hot.snapshot(() => P && on ? keep() : null) } catch { } const start = d => { booting = boot(d && d.p ? d : store.get()) }; hot && hot.ready ? hot.ready(start) : start(hot && hot.data)

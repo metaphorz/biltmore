@@ -141,6 +141,9 @@ export const FDOWN = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D t;uniform vec4 k;out vec4 o;vec3 g(vec2 p){vec3 c=texture(t,p).rgb;if(k.z>0.){uvec3 b=floatBitsToUint(c)&0x7fffffffu;if(b.x>=0x7f800000u||b.y>=0x7f800000u||b.z>=0x7f800000u)return vec3(0.);c=clamp(c,0.,200.);float l=max(c.r,max(c.g,c.b));c*=smoothstep(k.z,k.z*3.5,l)/(1.+l*.03);}return c;}void main(){vec2 p=k.xy;vec3 a=g(u+p*vec2(-1,-1))+g(u+p*vec2(1,-1))+g(u+p*vec2(-1,1))+g(u+p*vec2(1,1));vec3 b=g(u)*4.+g(u+p*vec2(-2,0))+g(u+p*vec2(2,0))+g(u+p*vec2(0,-2))+g(u+p*vec2(0,2));o=vec4(a*.125+b*.0625,1.);}`
 export const FUP = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D t;uniform vec4 k;out vec4 o;void main(){vec2 p=k.xy;vec3 c=texture(t,u).rgb*4.;c+=(texture(t,u+vec2(p.x,0)).rgb+texture(t,u-vec2(p.x,0)).rgb+texture(t,u+vec2(0,p.y)).rgb+texture(t,u-vec2(0,p.y)).rgb)*2.;c+=texture(t,u+p).rgb+texture(t,u-p).rgb+texture(t,u+vec2(p.x,-p.y)).rgb+texture(t,u+vec2(-p.x,p.y)).rgb;o=vec4(c/16.*k.z,1.);}`
+// one side (f) of a cube of reflections drawn over another one: see fade in engine.js
+export const FCUBE = `#version 300 es
+precision highp float;in vec2 u;uniform highp samplerCube uCube;uniform int f;out vec4 o;void main(){vec2 p=u*2.-1.;vec3 d=f==0?vec3(1.,-p.y,-p.x):f==1?vec3(-1.,-p.y,p.x):f==2?vec3(p.x,1.,p.y):f==3?vec3(p.x,-1.,-p.y):f==4?vec3(p.x,-p.y,1.):vec3(-p.x,-p.y,-1.);o=textureLod(uCube,d,0.);}`
 // smooths the edges of the finished picture (after FXAA by T. Lottes). Multisampling averages before the tone curve, so an edge against a lamp or a window stays jagged without it
 export const FAA = `#version 300 es
 precision highp float;in vec2 u;uniform sampler2D t;uniform vec4 k;out vec4 o;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
