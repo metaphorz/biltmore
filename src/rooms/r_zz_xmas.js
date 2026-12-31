@@ -14,6 +14,6 @@ export function features (H) {
     for (const c of [-2.57, 0, 2.57]) fire(H, z, M4.mul(F, M4.t(c, .1, D - .62)), 1.15)
     const G = onWall(bq, 803, 385.9, 0); H.put(z, XM.garland(H, 7.6, 5, .3), M4.mul(G, M4.t(0, 7.02, 1.62)), [], { solid: false }) }
   for (const id of ['library', 'gallery', 'salon', 'music', 'living2', 'mrv', 'oak', 'mrsv', 'billiard', 'smoking', 'breakfast', 'damask', 'claude', 'tyrol', 'louis15', 'living3']) if (H.want(id)) for (const f of H.rooms.get(id).fires || []) if (f && f.F) fire(H, H.rooms.get(id).z, M4.mul(f.F, M4.t(0, .03, (f.front ?? -.1) - (id === 'library' ? .35 : .2))), id === 'library' ? 1 : .5)
-  const ez = H.zones.get('ext'); if (ez && H.want('ext')) for (const s of [-1, 1]) H.put(ez, XM.wreath(H, .5), at(s * 2.62, 3.3, 24.4, 0), [], { solid: false })
+  const ez = H.zones.get('ext'); if (ez && H.want('ext')) for (const s of [-1, 1]) H.put(ez, XM.wreath(H, .5), at(s * 3.7, 4.55, 22.84, 0), [], { solid: false })
 }
 export function fire (H, z, F, w) { H.put(z, XM.logs(H, w), F, [], { solid: false }); for (let i = 0; i < 5; i++) H.put(z, XM.flame(H, 1 + i % 3), M4.mul(F, M4.mul(M4.t((i - 2) * w * .17, .1 + .06 * (i % 2), .02 - .1 * (i % 2)), M4.s(1 + .3 * (2 - Math.abs(i - 2))))), [], { solid: false }) }
