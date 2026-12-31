@@ -12,6 +12,7 @@ A narrated walk of about eleven and a half minutes through the house at 9:30 on 
 | `fire.js` | the fires: flames, embers and sparks computed for every pixel, and their flicker on the walls |
 | `near.mjs` | how far the nearest surface is from the camera; with it far things keep apart that would flicker |
 | `jumps.py`, `pops.py` | look through the filmed parts for flashes and for things that appear at once |
+| `flash.py` | looks for flicker of any cause: follows the motion of the camera and reports patches that change for a frame or two and come back: `python video/flash.py FILM [start] [length] [name]` |
 | `carols.py` | the music: old carols for a small orchestra |
 | `review.mjs`, `review.html` | `node video/review.mjs`, then http://127.0.0.1:8010/ : mark flicker and pops in the film with the mouse; the marks go to `notes.json` |
 | `make.sh` | makes everything, or single steps: `ONLY="sound cut" zsh video/make.sh` |
@@ -20,7 +21,7 @@ The Christmas things are made in `src/kit/xmas.js` and placed by `src/rooms/r_zz
 
 To look at single moments: `FILMOUT=out/night node video/shoot.mjs look walk at=31,142 w=1920`; a picture every 4 seconds: `node video/shoot.mjs sheet every=4`. Surfaces that would flicker: `node video/shoot.mjs flicker walk every=.5 w=1920` (`pic=1` paints them red in `out/night/flicker`). After a change to the house or the walks move the finished parts out of `out/night/parts`, or they are used again.
 
-In the film, unlike on the web page, plants are always drawn in full, every window shows its real room, and the reflections of the outside are renewed for every picture.
+In the film, unlike on the web page, plants are always drawn in full, every window shows its real room, the reflections of the outside are held still for a whole stretch of the way (renewed for every picture, a lamp near the camera made whole windows flash), and pictures in the open are drawn four times, parts of a pixel aside, and averaged.
 
 ## What differs from the original film
 The original was path-traced, about the finest light there is. This one shows what the web page shows, with baked light. The voice is Kokoro (synthetic, American) in place of ElevenLabs.
