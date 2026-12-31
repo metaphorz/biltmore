@@ -40,6 +40,8 @@ The outlines of the carved inscriptions in `src/art/letters.json` come from the 
 
 The film shows the pictures listed above, so it is offered under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with credit to their photographers. Its narrator is a synthetic voice by ElevenLabs, whose own terms apply to it. The music was written for the film and is played by the free instruments of MuseScore General.
 
+The night film (`video/`) is offered under the same licence. Its narrator is the synthetic voice af_heart of [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0); its music is carols in the public domain, played by MuseScore General (MIT).
+
 ## The name
 
 "Biltmore" is a trademark of The Biltmore Company. It is used here only to say which building the model shows. The license gives no right to that name. This project is not made, approved or sponsored by The Biltmore Company.

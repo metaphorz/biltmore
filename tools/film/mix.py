@@ -7,7 +7,7 @@ import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, sosfiltfilt, resample_poly, fftconvolve, lfilter
 from scipy.ndimage import gaussian_filter1d, minimum_filter1d
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'; F = ROOT + 'out/film/'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'; F = ROOT + os.environ.get('FILMOUT', 'out/film') + '/'
 SR = 48000; TL = json.load(open(F + 'timeline.json')); LEN = TL['len']; END = LEN + 8.0; N = int(END * SR); L = TL['lines']
 VOICE, UNDER, FREE, TARGET, PEAK = -19.0, -34.5, -24.0, -16.0, -1.5     # dB: voice while speaking, music under it, music alone, whole film (LUFS), highest peak
 db = lambda x: 20 * np.log10(np.maximum(x, 1e-9)); lin = lambda d: 10 ** (np.asarray(d) / 20)

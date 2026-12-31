@@ -8,7 +8,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'
 SF2 = os.environ.get('SF2') or ROOT + 'ref/MuseScore_General.sf2'
-SR = 48000; TL = json.load(open(ROOT + 'out/film/timeline.json')); LEN = TL['len']; END = LEN + 8.0
+FO = os.environ.get('FILMOUT', 'out/film'); SR = 48000; TL = json.load(open(ROOT + FO + '/timeline.json')); LEN = TL['len']; END = LEN + 8.0
 LN = {l['id']: l for l in TL['lines']}; SH = {s['id']: s for s in TL['shots']}
 s = lambda k: LN[k]['s']; e = lambda k: LN[k]['e']
 random.seed(11); rng = np.random.default_rng(11)
@@ -145,7 +145,7 @@ cF1 = 'C | F C | G | C | Am | F | G7 | C'
 
 WZ = [0, 2, 3, 4, 3, 2]                      # a bar of three in quavers
 RIV = [0, 1, 2, 3, 4, 3, 2, 1]               # a bar of four in quavers
-cam = json.load(open(ROOT + 'out/film/cam/top.json')); LEAVE = SH['top']['s'] + cam['keys'][11]   # the camera passes through the Observatory's window
+cam = json.load(open(ROOT + FO + '/cam/top.json')); LEAVE = SH['top']['s'] + cam['keys'][11]   # the camera passes through the Observatory's window
 
 def build():
     # 1  over the lawn to the door: the theme of the house, piano alone, then strings
@@ -282,7 +282,7 @@ def check():
         q = [(round(n[0], 1), n[2]) for n in N if n[3] == i and not lo <= n[2] <= hi]
         if q: print('   out of range:', i, q[:8])
 
-if __name__ == '__main__':
+def main():
     if '--check' in sys.argv: build(); check(); sys.exit()
     T0 = time.time(); build(); n = int(END * SR) + SR * 4; dry = np.zeros((n, 2)); wet = np.zeros((n, 2))
     for i in I:
@@ -294,5 +294,7 @@ if __name__ == '__main__':
         print(f'{i:9s} {len(EV[i]) // 2:5d} notes  {20 * math.log10(np.abs(y).max() + 1e-9):6.1f} dB peak', flush=True)
     h = hall(); wet = np.stack([fftconvolve(wet[:, c], h[:, c])[:n] for c in (0, 1)], 1); y = dry * .86 + wet * 1.25; t = np.arange(n) / SR
     y *= np.clip((END - t) / 2.4, 0, 1)[:, None] ** 1.2; y = y[:int(END * SR)]; pk = np.abs(y).max(); y *= .8 / pk
-    sf.write(ROOT + 'out/film/music.wav', y.astype(np.float32), SR, subtype='FLOAT'); w = SR; r = 20 * np.log10(np.sqrt((y[:len(y) // w * w].reshape(-1, w, 2) ** 2).mean((1, 2))) + 1e-9)
+    sf.write(ROOT + FO + '/music.wav', y.astype(np.float32), SR, subtype='FLOAT'); w = SR; r = 20 * np.log10(np.sqrt((y[:len(y) // w * w].reshape(-1, w, 2) ** 2).mean((1, 2))) + 1e-9)
     print(f'{len(y) / SR:.1f} s, peak before levelling {20 * math.log10(pk):.1f} dB, one second in the middle {np.median(r):.1f} dB, loudest {r.max():.1f} dB at {r.argmax()} s; {time.time() - T0:.0f} s of work')
+
+if __name__ == '__main__': main()

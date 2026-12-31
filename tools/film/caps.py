@@ -1,7 +1,7 @@
 # caps.py : draws the title, the names of the rooms and the closing credits as transparent pictures for a 3840 x 2160 film (out/film/caps/*.png, caps.json says where and when). A test sheet: caps.py -t PICTURE
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-W, H = 3840, 2160; F = '/System/Library/Fonts/Supplemental/Cochin.ttc'; D = 'out/film/caps/'; os.makedirs(D, exist_ok=True); T = json.load(open('out/film/timeline.json'))
+W, H = 3840, 2160; F = '/System/Library/Fonts/Supplemental/Cochin.ttc'; O = os.environ.get('FILMOUT', 'out/film'); D = O + '/caps/'; os.makedirs(D, exist_ok=True); T = json.load(open(O + '/timeline.json'))
 def face(size, style): # 0 regular, 1 bold, 2 italic, 3 bold italic, whatever order the file has them in
     for i in range(8):
         f = ImageFont.truetype(F, size, index=i); n = f.getname()[1].lower(); 
@@ -25,12 +25,12 @@ for i, l in enumerate(L):
     if not l.get('title'): continue
     a = l['s'] + .15; nxt = next((q['s'] for q in L[i + 1:] if q.get('title')), 1e9); sh = next(s for s in T['shots'] if s['id'] == l['shot']); b = min(a + 5.2, nxt - .5, sh['s'] + sh['dur'] - .4); x, y = cap(l['id'], l['title'], FLOOR.get(l['id'])); C.append(dict(id=l['id'], s=round(a, 3), e=round(b, 3), x=x, y=y, i=.7, o=.9))
 def title():
-    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = face(236, 'regular'); g = face(96, 'italic'); s = 'BILTMORE HOUSE'; w = width(f, s, 54); y = 560; text(d, (W - w) / 2, y, s, f, 54, (255, 251, 240, 255)); d.rectangle((W / 2 - 170, y + 84, W / 2 + 170, y + 88), fill=(255, 251, 240, 235)); q = 'An unofficial digital model, built in code'; w = width(g, q, 3); text(d, (W - w) / 2, y + 212, q, g, 4, (255, 251, 240, 250)); return finish(im, 'title', .85, 30)
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = face(236, 'regular'); g = face(96, 'italic'); s = 'BILTMORE HOUSE'; w = width(f, s, 54); y = 560; text(d, (W - w) / 2, y, s, f, 54, (255, 251, 240, 255)); d.rectangle((W / 2 - 170, y + 84, W / 2 + 170, y + 88), fill=(255, 251, 240, 235)); q = os.environ.get('SUBTITLE', 'An unofficial digital model, built in code'); w = width(g, q, 3); text(d, (W - w) / 2, y + 212, q, g, 4, (255, 251, 240, 250)); return finish(im, 'title', .85, 30)
 x, y = title(); C.insert(0, dict(id='title', s=.9, e=6.6, x=x, y=y, i=1.2, o=1.1))
 def credits():
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = face(118, 'regular'); g = face(58, 'italic'); h = face(54, 'regular'); mid = lambda y, s, ff, tr, c: text(d, (W - width(ff, s, tr)) / 2, y, s, ff, tr, c)
     mid(640, 'BILTMORE HOUSE', f, 30, CREAM); d.rectangle((W / 2 - 110, 706, W / 2 + 110, 709), fill=GOLD); mid(822, 'Modeled, furnished, lit, filmed, narrated and scored in code', g, 2, CREAM)
-    for i, s in enumerate(['An unofficial digital model, not connected with The Biltmore Company', 'After published floor plans, the National Historic Landmark record and photographs', 'Paintings, prints and tapestries: public-domain and openly licensed pictures of the works', 'Land: U.S. Geological Survey, © OpenStreetMap contributors', 'Voice: Frederick Surrey, ElevenLabs (synthetic)     Instruments: MuseScore General']): mid(1050 + i * 104, s, h, 1.5, (214, 206, 188, 255))
+    for i, s in enumerate(['An unofficial digital model, not connected with The Biltmore Company', 'After published floor plans, the National Historic Landmark record and photographs', 'Paintings, prints and tapestries: public-domain and openly licensed pictures of the works', 'Land: U.S. Geological Survey, © OpenStreetMap contributors', *os.environ.get('CREDITS', 'Voice: Frederick Surrey, ElevenLabs (synthetic)     Instruments: MuseScore General').split('|')]): mid(1050 + i * 104, s, h, 1.5, (214, 206, 188, 255))
     return finish(im, 'credits', 0, 2)
 x, y = credits(); C.append(dict(id='credits', s=T['len'] + .3, e=T['len'] + 7.6, x=x, y=y, i=.9, o=1.0, black=1))
 json.dump(C, open(D + 'caps.json', 'w'), indent=0); print(len(C), 'captions'); short = [(c['id'], round(c['e'] - c['s'], 1)) for c in C if c['e'] - c['s'] < 3.2]; print('short ones:', short)

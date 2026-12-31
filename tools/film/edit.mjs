@@ -1,18 +1,17 @@
 // edit.mjs : puts the takes of film/walks.mjs in order, each dissolving into the next, and writes when everything happens: out/film/timeline.json (takes, spoken lines, captions) and out/film/film.srt (subtitles)
 import fs from 'fs'
-import { shots } from '../../film/walks.mjs'
-import { lines } from '../../film/script.mjs'
-const X = 1.2, V = JSON.parse(fs.readFileSync('out/film/voice/lines.json')), T = [], L = []; let t = 0
-shots.forEach((s, i) => { const c = JSON.parse(fs.readFileSync(`out/film/cam/${s.id}.json`)), x = i ? s.fade ?? X : 0; t -= x; T.push({ id: s.id, s: t, dur: c.frames / c.fps, frames: c.frames, fps: c.fps, x }); for (const q of c.say) L.push({ id: q.id, shot: s.id, s: t + q.t, e: t + q.t + q.dur, title: lines[q.id].title, say: lines[q.id].say, sub: lines[q.id].sub || lines[q.id].say, w: V[q.id].words.map(([w, a, b]) => [w, t + q.t + a, t + q.t + b]) }); t += c.frames / c.fps })
+const SRC = process.env.FILMDIR || 'film', FO = process.env.FILMOUT || 'out/film', { shots } = await import(`../../${SRC}/walks.mjs`), { lines } = await import(`../../${SRC}/script.mjs`)
+const X = 1.2, V = JSON.parse(fs.readFileSync(FO + '/voice/lines.json')), T = [], L = []; let t = 0
+shots.forEach((s, i) => { const c = JSON.parse(fs.readFileSync(`${FO}/cam/${s.id}.json`)), x = i ? s.fade ?? X : 0; t -= x; T.push({ id: s.id, s: t, dur: c.frames / c.fps, frames: c.frames, fps: c.fps, x }); for (const q of c.say) L.push({ id: q.id, shot: s.id, s: t + q.t, e: t + q.t + q.dur, title: lines[q.id].title, say: lines[q.id].say, sub: lines[q.id].sub || lines[q.id].say, w: V[q.id].words.map(([w, a, b]) => [w, t + q.t + a, t + q.t + b]) }); t += c.frames / c.fps })
 const len = t; for (let i = 1; i < L.length; i++) if (L[i].s < L[i - 1].e) console.log(`!! ${L[i - 1].id} runs into ${L[i].id} by ${(L[i - 1].e - L[i].s).toFixed(2)} s`)
 const unused = Object.keys(lines).filter(k => !L.some(l => l.id === k)); if (unused.length) console.log('!! never spoken:', unused.join(' '))
-fs.writeFileSync('out/film/timeline.json', JSON.stringify({ len, shots: T, lines: L }, null, 1))
+fs.writeFileSync(FO + '/timeline.json', JSON.stringify({ len, shots: T, lines: L }, null, 1))
 // subtitles: one or two lines of at most 42 letters, broken where the sentence breathes, timed by the words
 const ts = s => { const m = Math.max(0, Math.round(s * 1000)); return `${String(Math.floor(m / 36e5)).padStart(2, 0)}:${String(Math.floor(m / 6e4) % 60).padStart(2, 0)}:${String(Math.floor(m / 1e3) % 60).padStart(2, 0)},${String(m % 1000).padStart(3, 0)}` }, out = []
 for (const l of L) { const W = l.sub.split(/\s+/), n = W.length, m = l.w.length, at = (i, e) => { const q = Math.min(m - 1, Math.max(0, Math.round((i + (e ? 1 : 0)) * m / n) - (e ? 1 : 0))); return l.w[q][e ? 2 : 1] }
   const cost = (a, b) => { const s = W.slice(a, b).join(' '), z = s.length; if (z > 80) return 1e9; const last = W[b - 1]; return (z - 62) ** 2 / 60 + (b === n || /[.!?:]$/.test(last) ? 0 : /[,;]$/.test(last) ? 6 : 34) + (z < 16 ? 40 : 0) + (/[.!?:]\s/.test(s) ? 9 : 0) }
   const B = [0], P = [0]; for (let b = 1; b <= n; b++) { B[b] = 1e18; for (let a = 0; a < b; a++) { const c = B[a] + cost(a, b); if (c < B[b]) { B[b] = c; P[b] = a } } } const cut = []; for (let b = n; b > 0; b = P[b]) cut.unshift([P[b], b])
   cut.forEach(([a, b], k) => { let s = W.slice(a, b).join(' '); if (s.length > 42) { let best = -1, bc = 1e9; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) { const c = Math.max(i, s.length - i - 1) > 42 ? 1e6 : Math.abs(i - s.length / 2) + (/[,.;:]/.test(s[i - 1]) ? -8 : 0); if (c < bc) { bc = c; best = i } } s = s.slice(0, best) + '\n' + s.slice(best + 1) } const e = k + 1 < cut.length ? Math.min(at(cut[k + 1][0]) - .04, at(b - 1, 1) + .5) : l.e + .35; out.push([at(a) - .05, e, s]) }) }
-out.forEach((o, i) => { if (i + 1 < out.length) o[1] = Math.min(o[1], out[i + 1][0] - .04) }); fs.writeFileSync('out/film/film.srt', out.map(([a, b, s], i) => `${i + 1}\n${ts(a)} --> ${ts(b)}\n${s}\n`).join('\n'))
+out.forEach((o, i) => { if (i + 1 < out.length) o[1] = Math.min(o[1], out[i + 1][0] - .04) }); fs.writeFileSync(FO + '/film.srt', out.map(([a, b, s], i) => `${i + 1}\n${ts(a)} --> ${ts(b)}\n${s}\n`).join('\n'))
 const cps = out.map(([a, b, s]) => s.length / (b - a)); console.log(`${T.length} takes, ${(len / 60).toFixed(2)} min, ${Math.round(len * T[0].fps)} frames shown, ${T.reduce((a, s) => a + s.frames, 0)} to film ; ${L.length} lines, ${out.length} subtitles, longest line ${Math.max(...out.flatMap(o => o[2].split('\n').map(q => q.length)))} letters, fastest ${Math.max(...cps).toFixed(1)} letters a second`)
 for (const s of T) console.log(`${s.id.padEnd(9)} ${s.s.toFixed(1).padStart(6)} s, ${s.dur.toFixed(1)} s long`)

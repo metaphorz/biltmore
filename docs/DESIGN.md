@@ -51,7 +51,11 @@ Openings are defined once (centre, normal axis, width, sill, head, shape, kind) 
 ## Film
 The narrated film has its own renderer and its own copy of the house: docs/FILM.md.
 
+The night film (`video/README.md`) is made with the page's renderer from a build with `XMAS=1`. The tools in `tools/film` serve both: `FILMDIR` says where script and walks lie (default `film`), `FILMOUT` where the work goes (default `out/film`), `NOMETER=1` leaves out the exposure measured by the film renderer, and `FILMTITLE`, `SUBTITLE` and `CREDITS` (lines divided by `|`) set the captions.
+
 ## Checks before a release
+Pieces that hang in the air: `node --max-old-space-size=20000 tools/floating.mjs out/all [zones]` lists parts that touch nothing. It found the brackets of the balcony by the Den and the Salon, which had moved away from the wall when its line was changed, a finial above its gable, and flags beside the window heads. Most other hits are right to be there (stems in pots, lampshades, boards a few centimetres off a wall), so look before changing anything.
+
 Walls seen from behind are not drawn in the browser, but the renderer of the film shows both sides: every room that was built or judged only with it needs `NOBUILD=1 tools/insidecheck.sh out/all` afterwards (the walls under and above the Grand Staircase stood the wrong way round for a day). `tools/film/turned.py BUILD` lists surfaces whose light direction points to their back; `upright` in `src/kit/out.js` turns those round where all faces of a point agree. `tools/leaks.mjs` shows openings in the roofs; outside the Winter Garden only a sill in the kitchen court and a hairline at the Banquet Hall's gable are left.
 
 Roofs: faces whose upper edge is turned against the eave are ruled between both hips (`runB` in `ext.js`), all faces are divided at the same heights, and the slates stay whole over the head of a door that comes too close to the eaves (`eave` in `carve.js`, the build names these doors).

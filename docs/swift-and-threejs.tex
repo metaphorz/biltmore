@@ -51,6 +51,31 @@ Not everything is baked. Direct sunlight and its shadows, the reflections and th
 \subsection{Why Swift, and why Metal}
 Two languages share the work. The heavy arithmetic is in Metal shaders (449 lines), which run on the graphics processor and use Apple's built-in ray tracing. The M4 Max speeds that up in hardware. The Swift side (351 long lines) loads the geometry, lays out the points to be lit, starts the shaders, then smooths the results and writes them to disk. Swift fits because it has direct access to Metal. JavaScript in a browser has none.
 
+\subsection{Where the path tracing happens}\label{sec:path}
+Path tracing follows rays of light as they bounce from surface to surface. The project uses it in two places. In both, Swift directs the work and programs in Metal, Apple's graphics language, trace the rays on the graphics chip.
+
+\begin{description}[leftmargin=1.6em,style=nextline]
+\item[Ahead of time: \code{bake/main.swift}] Rays are followed through the house once, and the light they bring is stored on the surfaces. The web page only reads it back.
+\item[For every frame: \code{bake/film.swift} and \code{bake/film.metal}] The renderer of the original film traces its rays anew for each picture. Reflections and shadows are more exact, and each frame takes far longer.
+\end{description}
+
+The night film in \code{video/} uses the first kind only. The house was lit again with its trees and fires, so their glow on the walls is path-traced; the frames themselves were drawn by the web page's WebGL viewer, in 4K at about a tenth of a second each (measured here).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth}YY@{}}
+\toprule
+ & \textbf{Original film} & \textbf{Night film and web page} \\
+\midrule
+Rays are traced & for every frame & once, before filming or walking \\\addlinespace
+Frames are drawn by & Swift and Metal & JavaScript and WebGL \\\addlinespace
+Reflections & traced & mostly one stored view around each room \\\addlinespace
+A flickering fire & could make its glow flicker too & flames move, their glow on the walls stays steady \\\addlinespace
+In Blender terms & every frame rendered in Cycles & light baked in Cycles, then played back in real time \\
+\bottomrule
+\end{tabularx}
+\caption{Two ways to film the same house.}
+\end{table}
+
 \section{Could JavaScript replace it?}\label{sec:js}
 Most of the project already is JavaScript, and the visitor's browser never runs Swift. Only the light program would have to be ported. The table is an assessment; none of the options was tried.
 

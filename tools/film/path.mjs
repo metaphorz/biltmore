@@ -4,10 +4,10 @@
 import fs from 'fs'
 import { execFileSync } from 'child_process'
 import { meter } from './meter.mjs'
-import { shots } from '../../film/walks.mjs'
-import { lines } from '../../film/script.mjs'
-const FPS = +(process.env.FPS || 30), OUT = process.env.CAMS || 'out/film/cam/', only = process.argv.slice(2).filter(a => a[0] !== '-'), quick = process.argv.includes('-q'); fs.mkdirSync(OUT, { recursive: true })
-const V0 = 1, W0 = 15 * Math.PI / 180, D = Math.PI / 180, voice = fs.existsSync('out/film/voice/lines.json') ? JSON.parse(fs.readFileSync('out/film/voice/lines.json')) : {}
+const SRC = process.env.FILMDIR || 'film', FO = process.env.FILMOUT || 'out/film' /* another film: its own sources and its own place */
+const { shots } = await import(`../../${SRC}/walks.mjs`), { lines } = await import(`../../${SRC}/script.mjs`)
+const FPS = +(process.env.FPS || 30), OUT = process.env.CAMS || FO + '/cam/', only = process.argv.slice(2).filter(a => a[0] !== '-'), quick = process.argv.includes('-q'); fs.mkdirSync(OUT, { recursive: true })
+const V0 = 1, W0 = 15 * Math.PI / 180, D = Math.PI / 180, voice = fs.existsSync(FO + '/voice/lines.json') ? JSON.parse(fs.readFileSync(FO + '/voice/lines.json')) : {}
 const dur = id => voice[id]?.dur ?? lines[id].say.split(/\s+/).length / 2.4
 // smooth curve through (u, v) that hardly overshoots between keys (Akima's, as modified for flat stretches)
 export function spline (u, v) { const n = u.length; if (n < 3) return t => v[0] + (v[n - 1] - v[0]) * (t - u[0]) / (u[n - 1] - u[0] || 1); const m = []; for (let i = 0; i < n - 1; i++) m.push((v[i + 1] - v[i]) / (u[i + 1] - u[i])); const g = i => i < 0 ? (2 + i === 1 ? 2 * m[0] - m[1] : 3 * m[0] - 2 * m[1]) : i > n - 2 ? (i === n - 1 ? 2 * m[n - 2] - m[n - 3] : 3 * m[n - 2] - 2 * m[n - 3]) : m[i]
@@ -44,7 +44,7 @@ for (const S of shots) { if (only.length && !only.includes(S.id)) continue
   console.log(`== ${S.id}: ${(n / FPS).toFixed(1)} s, ${n} frames, fastest ${vm.toFixed(2)} m/s at ${(vi / FPS).toFixed(1)} s, turns up to ${wm.toFixed(1)}°/s at ${(wi / FPS).toFixed(1)} s`); if (!process.argv.includes('-b')) console.log(seg.map(([id, nat, nd, T, r]) => `   ${id.padEnd(10)} walk ${nat.toFixed(1)} s, words ${nd.toFixed(1)} s -> ${T.toFixed(1)} s${r > 1.7 ? '  SLOW x' + r.toFixed(2) : ''}`).join('\n')) }
 // exposure from the finished light, as the viewer works it out, changed slowly
 const pts = []; for (const s of all) for (let i = 0; i <= s.n; i += 6) { const o = i * 20, L = s.S.light; pts.push([s.rec[o], s.rec[o + 1], s.rec[o + 2], L ? L(i / s.n) : null]) }
-const M = meter(pts); let p = 0
+const M = process.env.NOMETER /* filmed with the page's own eye */ ? pts.map(() => ({ exp: 1, wb: [1, 1, 1], od: 0 })) : meter(pts); let p = 0
 for (const s of all) { const m = Math.floor(s.n / 6) + 1, q = M.slice(p, p + m); p += m; const sm = f => gauss(q.map(f), FPS / 6 * .75), ex = sm(v => Math.log(v.exp)), wb = [0, 1, 2].map(c => sm(v => v.wb[c])), od = sm(v => v.od), at = (a, i) => { const x = Math.min(m - 1, i / 6), j = Math.min(m - 2, Math.floor(x)); return a[j] + (a[j + 1] - a[j]) * (x - j) }
   for (let i = 0; i <= s.n; i++) { const o = i * 20, L = s.S.light ? s.S.light(i / s.n) : { kd: [1, 1, 1], kl: 1, night: 0 }; s.rec[o + 7] = Math.exp(at(ex, i)) * s.kx[i]; for (let c = 0; c < 3; c++) { s.rec[o + 8 + c] = at(wb[c], i); s.rec[o + 14 + c] = L.kd[c] * (L.night ? 1 : Math.pow(at(wb[1], i) / at(wb[c], i), .42)) } s.rec[o + 11] = at(od, i); s.rec[o + 12] = 0; s.rec[o + 13] = 5; s.rec[o + 17] = L.kl; s.rec[o + 18] = L.night; s.rec[o + 19] = 40 + i / FPS }
   fs.writeFileSync(OUT + s.S.id + '.f32', Buffer.from(s.rec.buffer)); fs.writeFileSync(OUT + s.S.id + '.json', JSON.stringify({ id: s.S.id, fps: FPS, frames: s.n, secs: s.total, say: s.say, keys: s.tk, doors: s.doors, hide: s.S.hide || [], title: s.S.title })) }

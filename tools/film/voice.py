@@ -5,10 +5,10 @@ from pathlib import Path
 warnings.filterwarnings('ignore')
 import numpy as np, soundfile as sf, torch
 from kokoro import KModel, KPipeline
-HERE = Path(__file__).resolve().parents[2]; OUT = HERE / 'out/film/voice'; OUT.mkdir(parents=True, exist_ok=True)
+HERE = Path(__file__).resolve().parents[2]; SRC = os.environ.get('FILMDIR', 'film'); OUT = HERE / os.environ.get('FILMOUT', 'out/film') / 'voice'; OUT.mkdir(parents=True, exist_ok=True)
 K = os.environ.get('KOKORO'); SPEED = .92; PAD = .06
-SAY = json.load(open(HERE / 'film/say.json')) if (HERE / 'film/say.json').exists() else {}
-L = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import {lines} from '" + str(HERE / 'film/script.mjs') + "'; console.log(JSON.stringify(lines))"]))
+SAY = json.load(open(HERE / SRC / 'say.json')) if (HERE / SRC / 'say.json').exists() else {}
+L = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import {lines} from '" + str(HERE / SRC / 'script.mjs') + "'; console.log(JSON.stringify(lines))"]))
 model = (KModel(repo_id='hexgrad/Kokoro-82M', config=K + '/model/config.json', model=K + '/model/kokoro-v1_0.pth') if K else KModel(repo_id='hexgrad/Kokoro-82M')).eval()
 pipe = KPipeline(lang_code='a', repo_id='hexgrad/Kokoro-82M', model=model); voice = K + '/voices/af_heart.pt' if K else 'af_heart'
 F = OUT / 'lines.json'; R = json.load(open(F)) if F.exists() else {}; R = {k: v for k, v in R.items() if k in L}
