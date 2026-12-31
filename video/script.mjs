@@ -17,6 +17,7 @@ const N = {
   roof: { say: 'From up here, the house is a small mountain range of its own, in slate and copper. Sixty-five fireplaces need a lot of chimneys.' },
   loggia: { title: 'The West Front', say: 'Behind the house the ground falls away, and beyond it there is only the dark forest. The row of open arches is the loggia, a long porch facing the mountains.' },
   hallow: day.hallow, bowling: day.bowling, pool: day.pool, gym: day.gym, kmain: day.kmain, krot: day.krot, kpas: day.kpas, klau: day.klau,
-  close: { say: 'Cornelia and her husband opened the house to visitors in nineteen thirty, and it still belongs to the family. Every winter, the tree goes up again. This copy, room by room, is made of code. Its doors are always open. Merry Christmas.', sub: 'Cornelia and her husband opened the house to visitors in 1930, and it still belongs to the family. Every winter, the tree goes up again. This copy, room by room, is made of code. Its doors are always open. Merry Christmas.', gap: 5 }
+  close: { say: 'Cornelia and her husband opened the house to visitors in nineteen thirty, and it still belongs to the family. Every winter, the tree goes up again. This copy, room by room, is made of code. Its doors are always open.', sub: 'Cornelia and her husband opened the house to visitors in 1930, and it still belongs to the family. Every winter, the tree goes up again. This copy, room by room, is made of code. Its doors are always open.', gap: 1.9 },
+  merry: { say: 'Merry Christmas.', gap: 5 } // a line of its own, after a pause
 }
 export const lines = N

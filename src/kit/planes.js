@@ -11,8 +11,8 @@ function one (P, X, L, hit, eps, H, S) {
     for (const k of [k0 - 1, k0, k0 + 1]) for (const o of H.get(key + k) || []) { if (Math.abs(o.d - d) > eps || T.x0 >= o.x1 || T.x1 <= o.x0 || T.y0 >= o.y1 || T.y1 <= o.y0) continue; const r = clip(F, o.F) / w[ax]; if (r > 1e-5) hit(o, T, r) }
     let q = H.get(key + k0); if (!q) H.set(key + k0, q = []); q.push(T); S.push(T) } }
 // moves the earlier surface of every pair back by gap metres, twice as far where a third one lies on top. skip(t): leave this triangle out. Returns how many triangles moved
-export function part (P, X, L, gap, skip = () => false) {
-  const up = new Map(), lv = new Map(), seen = overlaps(P, X, L, (a, b) => { if (skip(a.t) || skip(b.t)) return; let q = up.get(a); if (!q) up.set(a, q = []); q.push(b) }); if (!up.size) return 0
+export function part (P, X, L, gap, skip = () => false, eps) {
+  const up = new Map(), lv = new Map(), seen = overlaps(P, X, L, (a, b) => { if (skip(a.t) || skip(b.t)) return; let q = up.get(a); if (!q) up.set(a, q = []); q.push(b) }, eps); if (!up.size) return 0
   for (let i = seen.length - 1; i >= 0; i--) { const q = up.get(seen[i]); if (q) lv.set(seen[i], Math.min(3, 1 + Math.max(...q.map(b => lv.get(b) || 0)))) }
   const mv = new Map(); for (const [T, n] of lv) for (let k = 0; k < 3; k++) { const v = L.v0 + X[T.t + k], m = mv.get(v) || []; const o = m.find(o => o.u[0] * T.u[0] + o.u[1] * T.u[1] + o.u[2] * T.u[2] > .99); if (o) o.n = Math.max(o.n, n); else m.push({ u: T.u, n }); mv.set(v, m) }
   for (const [v, m] of mv) for (const { u, n } of m) for (let k = 0; k < 3; k++) P[v * 3 + k] -= u[k] * n * gap; return lv.size }
@@ -21,3 +21,13 @@ export function apart (P, X, Z, skip = () => false, tell) {
   const lose = new Map(); overlaps(P, X, Z, (a, b, r) => { if (a.L === b.L || skip(a) || skip(b)) return; let l = a; if (!a.L.ext !== !b.L.ext) { const [i, o] = a.L.ext ? [b, a] : [a, b], c = i.L.box, p = (i.L.v0 + X[i.t]) * 3, u = i.u; l = Math.abs(u[1]) > .5 || u[0] * ((c[0] + c[3]) / 2 - P[p]) + u[2] * ((c[2] + c[5]) / 2 - P[p + 2]) > 0 ? o : i } lose.set(l.L.i0 + '|' + l.t, l); if (tell) tell(a, b, r, l) })
   const mv = new Map(); for (const T of lose.values()) for (let k = 0; k < 3; k++) { const v = T.L.v0 + X[T.t + k], m = mv.get(v) || []; if (!m.some(o => o.u[0] * T.u[0] + o.u[1] * T.u[1] + o.u[2] * T.u[2] > .99)) m.push({ u: T.u, d: T.L.ext ? .006 : .003 /* between the steps that part() uses */ }); mv.set(v, m) }
   for (const [v, m] of mv) for (const { u, d } of m) for (let k = 0; k < 3; k++) P[v * 3 + k] -= u[k] * d; return lose.size }
+
+// thin things have their front and their back in one and the same plane, and placed objects are drawn from both sides: the two faces, each with its own light, flicker. Each is moved gap metres to its own side
+export function thicken (P, X, L, gap, skip = () => false) {
+  const H = new Map(), mv = new Map(), add = (t, u) => { for (let k = 0; k < 3; k++) { const v = L.v0 + X[t + k], m = mv.get(v) || []; if (!m.some(o => o[0] * u[0] + o[1] * u[1] + o[2] * u[2] > .9)) m.push(u); mv.set(v, m) } }; let n = 0
+  const tri = t => { const v = [0, 1, 2].map(k => { const i = (L.v0 + X[t + k]) * 3; return [P[i], P[i + 1], P[i + 2]] }), e = v[1].map((q, k) => q - v[0][k]), g = v[2].map((q, k) => q - v[0][k]), c = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]], l = Math.hypot(...c); return l < 2e-6 ? null : { v, u: c.map(q => q / l) } }
+  // flat faces: any overlap in one plane. The plane is written the same way for both sides
+  const G = new Map(); for (let t = L.i0; t < L.i0 + L.ni; t += 3) { if (skip(t)) continue; const T = tri(t); if (!T) continue; const { v, u } = T, w = u.map(Math.abs), ax = w.indexOf(Math.max(...w)), s = Math.sign(u[ax]), U = u.map(q => q * s), d = U[0] * v[0][0] + U[1] * v[0][1] + U[2] * v[0][2], [a, b] = [[1, 2], [2, 0], [0, 1]][ax], F = v.map(p => [p[a], p[b]]); if (area(F) < 0) F.reverse(); const o = { t, u, s, d, F, x0: Math.min(F[0][0], F[1][0], F[2][0]), x1: Math.max(F[0][0], F[1][0], F[2][0]), y0: Math.min(F[0][1], F[1][1], F[2][1]), y1: Math.max(F[0][1], F[1][1], F[2][1]) }, key = U.map(q => Math.round(q * 50)).join() + '|', k0 = Math.round(d * 500)
+    for (const k of [k0 - 1, k0, k0 + 1]) for (const q of G.get(key + k) || []) { if (q.s === s || Math.abs(q.d - d) > 4e-4 || o.x0 >= q.x1 || o.x1 <= q.x0 || o.y0 >= q.y1 || o.y1 <= q.y0 || (q.done && o.done)) continue; if (clip(F, q.F) > 1e-6) { if (!q.done) { q.done = 1; n++; add(q.t, q.u) } if (!o.done) { o.done = 1; n++; add(t, u) } } }
+    let q = G.get(key + k0); if (!q) G.set(key + k0, q = []); q.push(o) }
+  for (const [v, m] of mv) for (const u of m) for (let k = 0; k < 3; k++) P[v * 3 + k] += u[k] * gap; return n }

@@ -31,7 +31,7 @@ function oak (H, r) {
   // string course under the carved fields
   K.trim(r, r.y + 3.140, [[0, 0], [.014, .004], [.024, .012], [.026, .024], [.018, .032], [.018, .040], [0, .046]], OAK, { pad: .2 })
   // double doors: pilasters, consoles, arch, three carved fields between the consoles
-  { const c = 636; put(OJ.okArch(H), W(c, yE, 2.500), WD); for (const s of [-1, 1]) { const p = c + s * 1.07 / .1088; put(OJ.okPil(H, .2, 2.95), W(p, yE, 0), WD); put(OS.okConsole(H, .2), W(p, yE, 3.410), WD); put(OJ.okBlk(H), W(p, yE, 3.438), WD); put(OW.okSconce(H), W(p, yE, 2.48, 1, .062), [[M.silver, 0x9a8a72], [M.glassF, 0xffe2b0]]) } for (const i of [-1, 0, 1]) put(OS.okCarv(H), W(c + i * .610 / .1088, yE, 3.352, 1.04), WD); for (const i of [-1, 1]) put(OS.okTri(H), W(c + i * .305 / .1088, yE, 3.335), WD) }
+  { const c = 636; put(OJ.okArch(H), W(c, yE, 2.500, 1, .012) /* clear of the panels behind */, WD); for (const s of [-1, 1]) { const p = c + s * 1.07 / .1088; put(OJ.okPil(H, .2, 2.95), W(p, yE, 0), WD); put(OS.okConsole(H, .2), W(p, yE, 3.410), WD); put(OJ.okBlk(H), W(p, yE, 3.438), WD); put(OW.okSconce(H), W(p, yE, 2.48, 1, .062), [[M.silver, 0x9a8a72], [M.glassF, 0xffe2b0]]) } for (const i of [-1, 0, 1]) put(OS.okCarv(H), W(c + i * .610 / .1088, yE, 3.352, 1.04), WD); for (const i of [-1, 1]) put(OS.okTri(H), W(c + i * .305 / .1088, yE, 3.335), WD) }
   // plaster frieze
   const PY = 4.133, NO = [], pan = (px, py, w) => put(OS.okPanel(H, w), W(px, py, PY), NO), med = (px, py, k = 1) => put(OS.okMedal(H), W(px, py, PY, k), NO), gar = (px, py) => put(OS.okGar(H), W(px, py, PY), NO)
   for (let j = 0; j < 8; j++) { const s = .39 + 1.7607 * j; pan(S(s + .543), yE, 1.086); if (j < 7) med(S(s + 1.4234), yE) } gar(S(.195), yE); gar(S(13.995), yE)
