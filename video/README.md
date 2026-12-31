@@ -10,6 +10,7 @@ A narrated walk of about eleven and a half minutes through the house at 9:30 on 
 | `walks.mjs` | the camera: the walks of `film/walks.mjs` with their changes |
 | `film.js`, `shoot.mjs` | films with the page's own WebGL renderer in a headless Chrome, frame by frame, 3840 x 2160 |
 | `carols.py` | the music: old carols for a small orchestra |
+| `review.mjs`, `review.html` | `node video/review.mjs`, then http://127.0.0.1:8010/ : mark flicker and pops in the film with the mouse; the marks go to `notes.json` |
 | `make.sh` | makes everything, or single steps: `ONLY="sound cut" zsh video/make.sh` |
 
 The Christmas things are made in `src/kit/xmas.js` and placed by `src/rooms/r_zz_xmas.js`. They are built only with `XMAS=1`, so the house on the web page stays without them.

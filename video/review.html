@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Film review</title>
+<style>
+:root{color-scheme:dark;--bg:#171614;--panel:#211f1c;--line:#3a3732;--ink:#eee8dc;--dim:#a8a092;--flicker:#ffb52e;--pop:#4fd0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 320px;overflow:hidden}
+main{display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px;container-type:size}
+#stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100cqh - 118px)*16/9));margin:0 auto;background:#000;cursor:crosshair;touch-action:none;user-select:none}
+video{width:100%;height:100%;display:block;pointer-events:none}
+.box{position:absolute;border:2px solid;pointer-events:none}.flicker{border-color:var(--flicker)}.pop{border-color:var(--pop)}.new{border-color:#fff;background:#fff2}
+#ask{position:absolute;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;width:270px;cursor:default;box-shadow:0 8px 30px #000a}
+#ask div{display:flex;gap:8px;margin-bottom:8px}[hidden]{display:none!important}
+button,select{font:inherit;color:inherit;background:#2f2c28;border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}button:hover{background:#3b3732}:focus-visible{outline:2px solid #fff;outline-offset:1px}
+button.f{background:var(--flicker);color:#221700;flex:1;font-weight:600}button.p{background:var(--pop);color:#00202c;flex:1;font-weight:600}
+input[type=text]{font:inherit;width:100%;background:#151412;color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+#bar{position:relative;height:26px;cursor:pointer;touch-action:none}#bar i{position:absolute;left:0;right:0;top:11px;height:4px;background:#4a463f;border-radius:2px}#fill{position:absolute;left:0;top:11px;height:4px;background:var(--ink);border-radius:2px}
+.tick{position:absolute;top:3px;width:3px;height:20px;border-radius:1px}.tick.flicker{background:var(--flicker)}.tick.pop{background:var(--pop)}
+#ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#time{font-variant-numeric:tabular-nums;min-width:128px}#hint{color:var(--dim);font-size:13px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}aside header{padding:14px 14px 10px;border-bottom:1px solid var(--line)}h1{font-size:16px;margin:0}#state{color:var(--dim);font-size:13px}
+ol{list-style:none;margin:0;padding:0;overflow:auto;flex:1}li{display:flex;border-bottom:1px solid var(--line)}li button{background:none;border:0;border-radius:0}li .go{flex:1;text-align:left;padding:9px 14px;min-width:0}li .go:hover{background:#2b2825}li b{font-variant-numeric:tabular-nums;font-weight:600}li em{font-style:normal;margin-left:8px}em.flicker{color:var(--flicker)}em.pop{color:var(--pop)}li small{display:block;color:var(--dim);overflow-wrap:anywhere}
+#empty{padding:14px;color:var(--dim)}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:1fr 34vh}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<main>
+ <div id="stage"><video id="v" src="/film.mp4" preload="auto" playsinline></video><div id="boxes"></div>
+  <form id="ask" hidden><div><button type="button" class="f" id="af">Flicker (F)</button><button type="button" class="p" id="ap">Pop (P)</button></div><input type="text" id="note" placeholder="Note, if you like" aria-label="Note" autocomplete="off"><p style="margin:6px 0 0;font-size:13px;color:var(--dim)">Esc drops the rectangle</p></form></div>
+ <div id="bar" role="slider" tabindex="0" aria-label="Place in the film"><i></i><div id="fill"></div><div id="ticks"></div></div>
+ <div id="ctl"><button id="play">Play</button><button id="b5">Back 5 s</button><button id="fb" aria-label="One frame back">‹ Frame</button><button id="ff" aria-label="One frame on">Frame ›</button><select id="rate" aria-label="Speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>Normal speed</option></select><button id="mute">Sound off</button><span id="time"></span><span id="hint">Drag a rectangle on the picture. Space plays, arrows jump 5 s, comma and period step one frame.</span></div>
+</main>
+<aside><header><h1>Marks <span id="count"></span></h1><div id="state">Saved as you go</div></header><div id="empty">Nothing marked yet. Drag a rectangle over the film where something flickers or changes shape. The film waits while you choose.</div><ol id="list"></ol></aside>
+<script>
+const $=i=>document.getElementById(i),v=$('v'),FPS=30;let N=[],cur=null,down=null,was=false,loopEnd=0
+const tc=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`,room=t=>{let r='';for(const c of CH)if(c.s<=t+.01)r=c.n;return r};let CH=[]
+const save=async()=>{try{const r=await fetch('/notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(N)});if(!r.ok)throw 0;$('state').textContent='Saved'}catch{$('state').textContent='Not saved: is the review server still running?'}}
+const put=(e,r)=>Object.assign(e.style,{left:r.x*100+'%',top:r.y*100+'%',width:r.w*100+'%',height:r.h*100+'%'})
+const box=(r,c)=>{const e=document.createElement('div');e.className='box '+c;put(e,r);$('boxes').append(e);return e}
+const boxes=()=>{$('boxes').replaceChildren();for(const n of N)if(Math.abs(n.t-v.currentTime)<.6)box(n,n.type);if(cur)cur.e=box(cur,'new')}
+const list=()=>{N.sort((a,b)=>a.t-b.t);$('count').textContent=N.length?`(${N.length})`:'';$('empty').hidden=N.length>0;$('list').replaceChildren(...N.map(n=>{const li=document.createElement('li'),g=document.createElement('button'),d=document.createElement('button');g.className='go';const b=document.createElement('b'),e=document.createElement('em'),s=document.createElement('small');b.textContent=tc(n.t);e.textContent=n.type==='pop'?'Pop':'Flicker';e.className=n.type;s.textContent=[room(n.t),n.note].filter(Boolean).join(': ');g.append(b,e,s);g.title='Show this place';g.onclick=()=>{drop();v.currentTime=Math.max(0,n.t-1.5);loopEnd=n.t+1.5;v.play()};d.textContent='Remove';d.onclick=()=>{N=N.filter(q=>q!==n);list();boxes();save()};li.append(g,d);return li}))
+ $('ticks').replaceChildren(...N.map(n=>{const i=document.createElement('div');i.className='tick '+n.type;i.style.left=n.t/(v.duration||692.4)*100+'%';return i}))}
+const at=e=>{const r=$('stage').getBoundingClientRect(),c=q=>Math.max(0,Math.min(1,q));return[c((e.clientX-r.left)/r.width),c((e.clientY-r.top)/r.height)]}
+const drop=()=>{cur=null;down=null;$('ask').hidden=true;$('note').value='';boxes()}
+$('stage').onpointerdown=e=>{if(e.target.closest('#ask')||e.button)return;e.preventDefault();if(!cur)was=!v.paused;v.pause();loopEnd=0;$('ask').hidden=true;down=at(e);cur={x:down[0],y:down[1],w:0,h:0,t:v.currentTime,rate:v.playbackRate,playing:was};$('stage').setPointerCapture(e.pointerId);boxes()}
+$('stage').onpointermove=e=>{if(!down)return;const p=at(e);cur.x=Math.min(p[0],down[0]);cur.y=Math.min(p[1],down[1]);cur.w=Math.abs(p[0]-down[0]);cur.h=Math.abs(p[1]-down[1]);put(cur.e,cur)}
+$('stage').onpointerup=()=>{if(!down)return;down=null;if(cur.w<.008||cur.h<.008){const r=was;drop();if(!r)v.play();return}const a=$('ask'),s=$('stage').getBoundingClientRect();a.hidden=false;a.style.left=Math.max(4,Math.min(s.width-a.offsetWidth-4,cur.x*s.width))+'px';let y=(cur.y+cur.h)*s.height+8;if(y+a.offsetHeight>s.height)y=Math.max(4,cur.y*s.height-a.offsetHeight-8);a.style.top=y+'px'}
+$('stage').onpointercancel=drop
+const mark=type=>{if(!cur||$('ask').hidden)return;const k=q=>+q.toFixed(4);N.push({type,t:+cur.t.toFixed(3),frame:Math.round(cur.t*FPS),x:k(cur.x),y:k(cur.y),w:k(cur.w),h:k(cur.h),rate:cur.rate,playing:cur.playing,note:$('note').value.trim()});drop();list();boxes();save();document.activeElement.blur();if(was)v.play()}
+$('af').onclick=()=>mark('flicker');$('ap').onclick=()=>mark('pop');$('ask').onsubmit=e=>e.preventDefault()
+const play=()=>{if(cur)drop();loopEnd=0;v.paused?v.play():v.pause()},jump=d=>{if(cur)drop();loopEnd=0;v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+d))},step=d=>{v.pause();jump(d/FPS)}
+$('play').onclick=play;$('b5').onclick=()=>jump(-5);$('fb').onclick=()=>step(-1);$('ff').onclick=()=>step(1);$('rate').onchange=e=>{v.playbackRate=+e.target.value;e.target.blur()};$('mute').onclick=()=>{v.muted=!v.muted;$('mute').textContent=v.muted?'Sound on':'Sound off'}
+v.onplay=v.onpause=()=>{$('play').textContent=v.paused?'Play':'Pause'};v.onerror=()=>{$('hint').textContent='This browser cannot play the film. Chrome or Safari on a Mac can.'}
+let sl=false;const seek=e=>{const r=$('bar').getBoundingClientRect();loopEnd=0;if(cur)drop();v.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*v.duration};$('bar').onpointerdown=e=>{sl=true;$('bar').setPointerCapture(e.pointerId);seek(e)};$('bar').onpointermove=e=>sl&&seek(e);$('bar').onpointerup=()=>{sl=false}
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Escape')return drop();if(e.target.id==='note')return;const k=e.key.toLowerCase();if(k==='f')mark('flicker');else if(k==='p')mark('pop');else if(k===' '&&e.target.tagName!=='BUTTON')play();else if(k==='arrowleft')jump(-5);else if(k==='arrowright')jump(5);else if(k===',')step(-1);else if(k==='.')step(1);else return;e.preventDefault()})
+let lt=-1;const tick=()=>{requestAnimationFrame(tick);const t=v.currentTime;if(loopEnd&&t>loopEnd){v.pause();loopEnd=0}if(t===lt)return;lt=t;$('time').textContent=`${tc(t)} / ${tc(v.duration||0)}`;$('fill').style.width=t/(v.duration||1)*100+'%';$('bar').setAttribute('aria-valuetext',tc(t));if(!cur)boxes()}
+v.onloadedmetadata=list;(async()=>{[N,CH]=await Promise.all([fetch('/notes').then(r=>r.json()),fetch('/rooms').then(r=>r.json())]);list();tick()})()
+</script></html>
