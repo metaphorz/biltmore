@@ -21,6 +21,8 @@ const w = S.walk; w.keys.splice(0, 5,
   [33.9, 3.0, .7, 28.4, 3.4, -8.5, { on: ['tapestries', .2] }]) }
 { const i = w.keys.findIndex(k => k[6]?.on?.[0] === 'contest'); w.keys[i] = [28.2, 4.3, -2.25, 28.9, 6.6, 9, { on: ['contest', .1] }]; w.keys[i + 1] = [27.6, 3.8, -2.3, 30.0, 7.8, 9.5, { on: ['organ', .4] }] }
 for (const [word, d] of [['windows', .9], ['Give', 1.6], ['time', .9], ['Vanderbilts', 4.6]]) w.keys = w.keys.map(k => k[6]?.on?.[0] === word ? [...k.slice(0, 6), { ...k[6], on: [word, d] }] : k) // this voice speaks a little faster
+// Library: right under the painted canvas while the voice names it, not already turning to the edge of the ceiling, whose figures look squashed from the far end
+{ const i = w.keys.findIndex(k => k[0] === -43.0 && k[1] === 2.5); if (i < 0) throw new Error('Library walk changed'); w.keys.splice(i, 2, [-43.05, 2.4, 7.0, -39.1, 8.3, 7.2, { on: ['ceiling', .9], f: 56 }], [-42.3, 3.3, 8.0, -39.0, 8.3, 7.5, { on: ['Pellegrini', .9], f: 54 }]); w.keys[i + 2] = [...w.keys[i + 2].slice(0, 3), -36.4, 5.9, 3.7, { f: 50 }] }
 w.doors = []
 // the roofs, then low round the dark side of the house instead of out over the forest
 for (const s of Object.values(S)) for (const k of s.keys) if (k[6]) delete k[6].k // openings of the lens meant for the day
