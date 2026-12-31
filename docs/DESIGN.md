@@ -46,7 +46,7 @@ Openings are defined once (centre, normal axis, width, sill, head, shape, kind) 
 - **The eye under the arbor** (`shade`): inside the box of the Library terrace's arbor the exposure rises by 12 %.
 
 ## Release (public page)
-`zsh tools/publish.sh MESSAGEFILE` builds https://michaellomuscio.github.io/biltmore-house-model/ from the packed house in `out/all` into `out/all/site`, searches it for anything private and makes one commit of it in a repository of its own (`out/site.git`); with `--push` that commit replaces the branch `gh-pages`, which holds the page and nothing else. Data files are kept for ten minutes by browsers, so a changed house needs a new folder name (`D=` in the script); `app.js` and `w.js` carry a check sum in their address. The wording of the credits and privacy pages is in `src/site/`, the start picture for links is drawn by `tools/card.py`.
+`zsh tools/publish.sh MESSAGEFILE` builds https://metaphorz.github.io/biltmore/ from the packed house in `out/all` into `out/all/site`, searches it for anything private and makes one commit of it in a repository of its own (`out/site.git`); with `--push` that commit replaces the branch `gh-pages`, which holds the page and nothing else. Data files are kept for ten minutes by browsers, so a changed house needs a new folder name (`D=` in the script); `app.js` and `w.js` carry a check sum in their address. The wording of the credits and privacy pages is in `src/site/`, the start picture for links is drawn by `tools/card.py`.
 
 ## Film
 The narrated film has its own renderer and its own copy of the house: docs/FILM.md.

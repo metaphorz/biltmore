@@ -1,7 +1,7 @@
 # Changes from the original source
 
 Original: [michaellomuscio/biltmore-house-model](https://github.com/michaellomuscio/biltmore-house-model), commit `f5335cc` of 28 December 2026.
-This version: local branch `local-fixes-and-docs` up to commit `ef0b616` of 31 December 2026: 23 commits, 53 files changed, 74 added, none removed. The live flicker repairs and this list came in the commit after it. Nothing has been pushed to GitHub.
+This version: local branch `local-fixes-and-docs` up to commit `ef0b616` of 31 December 2026: 23 commits, 53 files changed, 74 added, none removed. The live flicker repairs and this list came in the commit after it. Published at [metaphorz/biltmore](https://github.com/metaphorz/biltmore), with the page at <https://metaphorz.github.io/biltmore/>.
 
 The full differences: `git diff f5335cc ef0b616`. One file: `git diff f5335cc ef0b616 -- src/view/engine.js`.
 

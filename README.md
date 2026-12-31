@@ -2,7 +2,9 @@
 
 Biltmore House in Asheville, North Carolina, built entirely by code and walkable in a browser: 324 rooms from the wine cellar to the roof, furnished, with the service stairs, the hidden doors, the balconies and the terraces, by day and by night.
 
-**[Walk through the house](https://michaellomuscio.github.io/biltmore-house-model/)** on a computer, a tablet or a phone.
+**[Walk through this version](https://metaphorz.github.io/biltmore/)** on a computer, a tablet or a phone.
+
+This is an extended version by Paul Fishwick of the [original](https://github.com/michaellomuscio/biltmore-house-model) by Michael Lomuscio and Claude Code ([their page](https://michaellomuscio.github.io/biltmore-house-model/)). [docs/CHANGES.md](docs/CHANGES.md) lists every change: flying, a clock, photos and films, pages about the pictures, reworked rooms, a winter evening and less flicker. The film and the numbers below belong to the original.
 
 This is not made, approved or sponsored by The Biltmore Company, and "Biltmore" is its trademark.
 

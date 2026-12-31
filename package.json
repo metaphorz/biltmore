@@ -7,7 +7,7 @@
  },
  "author": "Michael Lomuscio",
  "license": "MIT",
- "homepage": "https://michaellomuscio.github.io/biltmore-house-model/",
+ "homepage": "https://metaphorz.github.io/biltmore/",
  "type": "module",
  "dependencies": {
   "earcut": "^3.3.0",
