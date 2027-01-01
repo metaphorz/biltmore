@@ -18,6 +18,7 @@ The full differences: `git diff f5335cc ef0b616`. One file: `git diff f5335cc ef
 | The view keeps turning when the mouse reaches the edge of the window | `main.js` | `7966294` |
 | A click on a picture names it | `main.js` | `ea7afc2` |
 | A further click opens a page about the picture; all 304 works have an address | `src/art/pages.mjs` (new), `titles.mjs`, `main.js`, `pack.mjs` | `e4fda77` |
+| With a mouse, one click opens that page, also before the label is up or just back from another page | `main.js` | after `1e6faec` |
 | Local pages for the 94 works in the Art Institute of Chicago, whose site blocks some visitors | `src/art/sheet.mjs`, `aic.json` (new) | `feea450` |
 | Net curtains slide aside with the Winter Garden's glass doors, or at a click from inside | `src/rooms/r_wgfront.js`, `engine.js`, `player.js` | `bcc6076` |
 | Credits on the front page | `index.html` | `bcc6076`, `1aa176a`, `9bc7520` |
@@ -35,6 +36,7 @@ The full differences: `git diff f5335cc ef0b616`. One file: `git diff f5335cc ef
 | Rooms seen through two openings, and hidden doors seen from behind, dropped out | Visibility search corrected in `engine.js` | `c3a41e6` |
 | Door linings vanished when only they were in view | The room's bounds now include them | `43aacce` |
 | Window reflections changed at once every 12 m of the way, so that whole windows flashed | The new ones fade in over 1.5 seconds: `renew`, `fade` in `engine.js` | after `ef0b616` |
+| Plants, flowers, leaves of columns, trees and statues changed shape at a certain distance (a pop) | Always drawn in full, indoors and out; only phones still change to the simpler shapes: `scene` in `engine.js` | after `1e6faec` |
 | Far from the house, surfaces close behind each other flickered | The near plane moves out where nothing stands near the eye: `src/view/near.js` (new) | after `ef0b616` |
 
 ## 3. The house
@@ -80,7 +82,7 @@ The method of the light itself is unchanged.
 | `tools/coplanar.mjs` | surfaces that lie twice in one plane |
 | `tools/floating.mjs` | pieces that hang in the air |
 | `tools/artpages.mjs`, `tools/aicdata.mjs` | checks the addresses of the pictures; fetches Chicago's catalogue data |
-| `tools/tests/` `art`, `controls`, `doorways`, `flicker`, `fly`, `nets`, `stale` | visitor tests of the new features |
+| `tools/tests/` `art`, `controls`, `doorways`, `flicker`, `fly`, `nets`, `plants`, `pops`, `stale` | visitor tests of the new features |
 
 `tools/play.mjs` and `tools/tests/closet.mjs` had small changes.
 

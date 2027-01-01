@@ -1,0 +1,14 @@
+// plants.mjs : in every room with things that have a simpler version (plants, flowers, leaves of columns): is the simpler one ever drawn? Counts what is drawn from four places in each room. DIST=out/all/dist node tools/play.mjs tools/tests/plants.mjs out/test
+export default async ({ ev, log, wait, click }) => {
+  for (let i = 0; i < 400 && !await ev(`!!document.getElementById('enter')&&!document.getElementById('enter').hidden`); i++) await wait(250); await click('#enter'); await wait(2500)
+  await ev(`(()=>{const E=House.engine,g=E.g,R=E.render.bind(E),C=E.capture.bind(E),H=E.drawShadow.bind(E),B=g.bindVertexArray.bind(g);let off=0,now=null;E.render=()=>{};E.capture=(...a)=>{off++;try{return C(...a)}finally{off--}};E.drawShadow=(...a)=>{off++;try{return H(...a)}finally{off--}}
+    window.T={E,R,lo:new Map(),full:new Map(),n:[0,0]};g.bindVertexArray=v=>{now=v;B(v)};const D=g.drawElementsInstanced.bind(g);g.drawElementsInstanced=(...a)=>{if(!off){if(T.lo.has(now)){T.n[0]++;T.bad.add(T.lo.get(now))}else if(T.full.has(now)){T.n[1]++;T.seen.add(T.full.get(now))}}D(...a)};T.bad=new Set();T.seen=new Set()})()`)
+  const ids = JSON.parse(await ev(`JSON.stringify(House.engine.zones.filter(z=>!z.ext&&z.inst.some(i=>House.engine.libs[i.h].lod)).map(z=>z.id))`)); let bad = 0, drawn = 0
+  const run = on => `(async id=>{const {E,R}=T,z=E.zones.find(z=>z.id===id),b=z.box;T.n=[0,0];E.lod=${on};for(const [u,w] of [[.1,.1],[.9,.9],[.1,.9],[.5,.5]])for(let yaw=0;yaw<6;yaw+=1.571){const v=()=>{E.eye=[b[0]+(b[3]-b[0])*u,b[1]+1.65,b[2]+(b[5]-b[2])*w];E.yaw=yaw;E.pitch=0;E.fov=80;E.cur=z;E.nearK=1};
+    for(let k=0,t=Date.now();k<3&&Date.now()-t<30000;){v();R(.016);const busy=z.state<2||E.zones.some(z=>z.state===1);await new Promise(r=>setTimeout(r,busy?15:1));k=busy?0:k+1}
+    for(const q of E.zones)for(const c of q.bat||[])if(c.lo){T.lo.set(c.lo.va,c.L.key);T.full.set(c.va,c.L.key)}T.n=T.n;v();R(.016)}return JSON.stringify(T.n)})`
+  for (const id of ids) { const [lo, full] = JSON.parse(await ev(run(false) + `('${id}')`)); bad += lo; drawn += full; if (lo || !full) log(id, 'simpler', lo, 'full', full) }
+  const names = JSON.parse(await ev(`(()=>{const K=new Set(House.engine.zones.filter(z=>!z.ext).flatMap(z=>z.inst.filter(i=>House.engine.libs[i.h].lod).map(i=>House.engine.libs[i.h].key))),q=[...K].filter(k=>!T.seen.has(k));return JSON.stringify([q,K.size-q.length,K.size])})()`)); if (names[0].length) log('never in view:', names[0].map(k => k.slice(0, 60)).join(' ; '))
+  const old = JSON.parse(await ev(run(true) + `('hall')`)); await ev(`House.engine.lod=false`)
+  log(ids.length, 'rooms; kinds of things seen in full', names[1], 'of', names[2], '; drawn in full', drawn, 'times, simpler', bad, 'times. To check the count: with the change switched on the hall draws', old[0], 'simpler'); log(bad ? 'NOT GOOD' : 'all good')
+}
